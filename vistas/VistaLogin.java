@@ -64,6 +64,5 @@ public class VistaLogin extends JFrame {
         btnRegistrar = new JButton("Registrate");
         btnRegistrar.setBounds(420,350,180,50);
         add(btnRegistrar);
-
     }
 }

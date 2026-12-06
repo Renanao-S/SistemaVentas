@@ -1,39 +1,25 @@
 package modelo;
-
 public class Producto {
-    private String cod_producto;
-    private String nombre;
-    private int stock;
-    private Double precio;
-    private String disponible;
 
-    public Producto(String cod_producto, String nombre, int stock, Double precio, String disponible){
-        this.cod_producto = cod_producto;
+    private String nombre;
+    private String precio;
+    private String categoria;
+
+    public Producto(String nombre, String precio, String categoria) {
         this.nombre = nombre;
-        this.stock = stock;
         this.precio = precio;
-        this.disponible = disponible;
+        this.categoria = categoria;
     }
-    public String getCodigoProducto(){
-        return cod_producto;
-    }
-    public String getNombre(){
+
+    public String getNombre() {
         return nombre;
     }
-    public int getStock(){
-        return stock;
-    }
-    public Double getPrecio(){
+
+    public String getPrecio() {
         return precio;
     }
-    public String getDisponible(){
-        return disponible;
+
+    public String getCategoria() {
+        return categoria;
     }
-
-    public void setDisponible(String disponible){
-        this.disponible = disponible;
-    }
-
-
-    
 }

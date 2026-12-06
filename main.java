@@ -1,20 +1,20 @@
 import java.sql.SQLException;
 
 import javax.swing.JFrame;
+import javax.swing.SwingUtilities;
 
 import conexion.ConexionBD;
 import vistas.VistaLogin;
+import vistas.VistaPublico;
 
 public class main{
     public static void main(String[] args){
-        //Vista para iniciar sesión
         VistaLogin vistaLogin =  new VistaLogin();
-        vistaLogin.setVisible(true);
+        vistaLogin.setVisible(false);
 
-         try {
-        ConexionBD.conectar();
-    } catch (SQLException e) {
-        System.out.println("Error: " + e.getMessage());
-    }
+    SwingUtilities.invokeLater(() -> {
+        VistaPublico vista = new VistaPublico();
+        vista.setVisible(true);
+    });
     }   
 }

@@ -10,7 +10,7 @@ import vistas.VistaPublico;
 public class main{
     public static void main(String[] args){
         VistaLogin vistaLogin =  new VistaLogin();
-        vistaLogin.setVisible(false);
+        vistaLogin.setVisible(true);
 
     SwingUtilities.invokeLater(() -> {
         VistaPublico vista = new VistaPublico();

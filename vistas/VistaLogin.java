@@ -3,15 +3,22 @@ import java.awt.Color;
 import java.awt.Font;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.JButton;
+import java.awt.Insets;
 
 public class VistaLogin extends JFrame {
     private JTextField txtUsuario;
     private JTextField txtContraseña;
     //BOTONES
     private JButton btnLogin;
-    private JButton btnRegistrar;
+    private JButton btnMostrar;
+    //COLORES
+    private final Color CAFE = new Color(80, 64, 57);
+    private final Color CREMA = new Color(245, 226, 191);
+    private final Color TERRACOTA = new Color(174, 97, 87);
 
     public VistaLogin(){
         setTitle("Sistema de Ventas");
@@ -19,13 +26,19 @@ public class VistaLogin extends JFrame {
         setResizable(false);
         setLayout(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        JPanel panelLogin = new JPanel();
+        panelLogin.setLayout(null);
+        panelLogin.setBounds(0, 0, 650, 480);
+        panelLogin.setBackground(CREMA);
         
         //TITULO --Sweet Moment-
         JLabel titulo = new JLabel("Bienvenido/a a Sweet Moment!");
         titulo.setBounds(170,20,500,100);
         Font fuenteTitulo = new Font("Arial", Font.BOLD, 20);
         titulo.setFont(fuenteTitulo);
-        add(titulo);
+        titulo.setForeground(CAFE);
+        panelLogin.add(titulo);
 
         //Fuente general para todos los label
         Font fuenteLabel = new Font("Arial", Font.BOLD, 17);
@@ -34,27 +47,39 @@ public class VistaLogin extends JFrame {
         JLabel lblUsuario = new JLabel("Usuario");
         lblUsuario.setBounds(120,100,100,50);
         lblUsuario.setFont(fuenteLabel);
-        add(lblUsuario);
+        lblUsuario.setForeground(CAFE);
+        panelLogin.add(lblUsuario);
 
         //TextField usuario
         txtUsuario = new JTextField();
-        txtUsuario.setBounds(120,150,400,30);
-        add(txtUsuario);
+        txtUsuario.setBounds(120,150,400,40);
+        panelLogin.add(txtUsuario);
 
         //Label contraseña
         JLabel lblContraseña = new JLabel("Contraseña");
         lblContraseña.setBounds(120,200,120,50);
         lblContraseña.setFont(fuenteLabel);
-        add(lblContraseña);
+        lblContraseña.setForeground(CAFE);
+        panelLogin.add(lblContraseña);
 
         //TextField contraseña
-        txtContraseña = new JTextField();
-        txtContraseña.setBounds(120,250,400,30);
-        add(txtContraseña);
+        txtContraseña = new JPasswordField();
+        txtContraseña.setBounds(120, 250, 400, 40);
+        panelLogin.add(txtContraseña);
 
+        btnMostrar = new JButton("👁");
+        btnMostrar.setBounds(460, 255, 50, 30);
+        btnMostrar.setBackground(TERRACOTA);
+        btnMostrar.setForeground(Color.WHITE);
+        panelLogin.add(btnMostrar);
+        panelLogin.setComponentZOrder(btnMostrar, 0);
         //Botones
         btnLogin = new JButton("Iniciar Sesión");
-        btnLogin.setBounds(220,330,180,50);
-        add(btnLogin);
+        btnLogin.setBounds(220,330,200,40);
+        btnLogin.setBackground(TERRACOTA);
+        btnLogin.setForeground(Color.WHITE);
+        panelLogin.add(btnLogin);
+
+        add(panelLogin);
     }
 }

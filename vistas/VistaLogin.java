@@ -8,8 +8,6 @@ import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
-import java.awt.Insets;
-import java.awt.event.ActionListener;
 
 public class VistaLogin extends JFrame {
     private JTextField txtUsuario;

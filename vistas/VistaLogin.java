@@ -6,12 +6,14 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import java.awt.Insets;
+import java.awt.event.ActionListener;
 
 public class VistaLogin extends JFrame {
     private JTextField txtUsuario;
-    private JTextField txtContraseña;
+    private JPasswordField txtContraseña;
     //BOTONES
     private JButton btnLogin;
     private JButton btnMostrar;
@@ -53,6 +55,8 @@ public class VistaLogin extends JFrame {
         //TextField usuario
         txtUsuario = new JTextField();
         txtUsuario.setBounds(120,150,400,40);
+        txtUsuario.setBorder(BorderFactory.createLineBorder(CAFE,1));
+        txtUsuario.setFont(new Font("Arial", Font.PLAIN, 16));
         panelLogin.add(txtUsuario);
 
         //Label contraseña
@@ -65,11 +69,14 @@ public class VistaLogin extends JFrame {
         //TextField contraseña
         txtContraseña = new JPasswordField();
         txtContraseña.setBounds(120, 250, 400, 40);
+        txtContraseña.setBorder(BorderFactory.createLineBorder(CAFE,1));
+        txtContraseña.setFont(new Font("Arial", Font.PLAIN, 16));
         panelLogin.add(txtContraseña);
 
         btnMostrar = new JButton("👁");
         btnMostrar.setBounds(460, 255, 50, 30);
         btnMostrar.setBackground(TERRACOTA);
+        btnMostrar.setBorderPainted(false);
         btnMostrar.setForeground(Color.WHITE);
         panelLogin.add(btnMostrar);
         panelLogin.setComponentZOrder(btnMostrar, 0);
@@ -78,8 +85,17 @@ public class VistaLogin extends JFrame {
         btnLogin.setBounds(220,330,200,40);
         btnLogin.setBackground(TERRACOTA);
         btnLogin.setForeground(Color.WHITE);
+        btnLogin.setBorderPainted(false);
         panelLogin.add(btnLogin);
 
         add(panelLogin);
+
+        btnMostrar.addActionListener(e ->{
+            if(txtContraseña.getEchoChar() == '\u0000'){
+                txtContraseña.setEchoChar('•');
+            }else{
+                txtContraseña.setEchoChar('\u0000');
+            }
+        });
     }
 }

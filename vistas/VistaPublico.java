@@ -3,6 +3,8 @@ package vistas;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import modelo.Producto;
 
@@ -51,26 +53,29 @@ public class VistaPublico extends JFrame {
         );
         navegacion.setBackground(CAFE);
 
-        String[] opciones = {
-           "Iniciar Sesión"
-        };
+            //Botón para iniciar Sesión
+            JButton btnIniciarSesion = new JButton("Iniciar Sesion");
+            btnIniciarSesion.setForeground(CREMA);
+            btnIniciarSesion.setBackground(CAFE);
+            btnIniciarSesion.setBorderPainted(false);
+            btnIniciarSesion.setFocusPainted(false);
+            btnIniciarSesion.setFont(new Font("Arial", Font.PLAIN, 14));
 
-        for (String opcion : opciones) {
-            JButton boton = new JButton(opcion);
-            boton.setForeground(CREMA);
-            boton.setBackground(CAFE);
-            boton.setBorderPainted(false);
-            boton.setFocusPainted(false);
-            boton.setFont(new Font("Arial", Font.PLAIN, 14));
-
-            navegacion.add(boton);
-        }
+            navegacion.add(btnIniciarSesion);
+            
+            btnIniciarSesion.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e){
+                VistaLogin vistaLogin = new VistaLogin();
+                vistaLogin.setVisible(true);
+            }
+        });
         
 
         encabezado.add(nombre, BorderLayout.WEST);
         encabezado.add(navegacion, BorderLayout.EAST);
 
         return encabezado;
+
     }
     private void filtrarProductos(String categoria) {
 
@@ -168,4 +173,5 @@ private void cargarProductosPrueba() {
     listaProductos.add(new Producto("Cheesecake", "$3.200", "Postres"));
     listaProductos.add(new Producto("Mocaccino", "$2.900", "Cafés"));
 }
+
 }

@@ -26,8 +26,9 @@ public class VistaLogin extends JFrame {
         setTitle("Sistema de Ventas");
         setBounds(110,30,650,480);
         setResizable(false);
+        setLocationRelativeTo(null);
         setLayout(null);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
         JPanel panelLogin = new JPanel();
         panelLogin.setLayout(null);
@@ -36,9 +37,8 @@ public class VistaLogin extends JFrame {
         
         //TITULO --Sweet Moment-
         JLabel titulo = new JLabel("Bienvenido/a a Sweet Moment!");
-        titulo.setBounds(170,20,500,100);
-        Font fuenteTitulo = new Font("Arial", Font.BOLD, 20);
-        titulo.setFont(fuenteTitulo);
+        titulo.setBounds(120,20,500,100);
+        titulo.setFont(new Font("Serif", Font.BOLD, 30));
         titulo.setForeground(CAFE);
         panelLogin.add(titulo);
 
@@ -55,7 +55,7 @@ public class VistaLogin extends JFrame {
         //TextField usuario
         txtUsuario = new JTextField();
         txtUsuario.setBounds(120,150,400,40);
-        txtUsuario.setBorder(BorderFactory.createLineBorder(CAFE,1));
+        txtUsuario.setBorder(BorderFactory.createLineBorder(TERRACOTA,1));
         txtUsuario.setFont(new Font("Arial", Font.PLAIN, 16));
         panelLogin.add(txtUsuario);
 
@@ -69,7 +69,7 @@ public class VistaLogin extends JFrame {
         //TextField contraseña
         txtContraseña = new JPasswordField();
         txtContraseña.setBounds(120, 250, 400, 40);
-        txtContraseña.setBorder(BorderFactory.createLineBorder(CAFE,1));
+        txtContraseña.setBorder(BorderFactory.createLineBorder(TERRACOTA,1));
         txtContraseña.setFont(new Font("Arial", Font.PLAIN, 16));
         panelLogin.add(txtContraseña);
 

@@ -16,6 +16,8 @@ import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.GridBagLayout;
 import java.awt.Dimension;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.SwingConstants;
 import java.awt.Color;
 import java.awt.Font;
 
@@ -70,6 +72,9 @@ public class VistaAdmin extends JFrame {
 
     // Crear tabla
     JTable tablaUsuario = new JTable(modelo);
+    tablaUsuario.setDefaultRenderer(Object.class, new DefaultTableCellRenderer(){{
+        setHorizontalAlignment(SwingConstants.CENTER);
+    }});
     tablaUsuario.setRowHeight(40);
     tablaUsuario.setFont(new Font("Arial", Font.PLAIN, 13));
     tablaUsuario.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);

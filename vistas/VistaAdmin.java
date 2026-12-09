@@ -25,21 +25,29 @@ public class VistaAdmin extends JFrame {
         pestañas.setForeground(Color.WHITE);
         add(pestañas);
 
-        //Panel de Usuarios
-        JPanel panelUsuarios = new JPanel();
-        panelUsuarios.setBackground(CREMA);
+        pestañas.addTab("Usuarios", crearPanelUsuario());
+        pestañas.addTab("Productos", crearPanelProductos());
+        pestañas.addTab("Dashboard", crearPanelDashboard());
 
-        //Panel de productos
-        JPanel panelProductos = new JPanel();
-        panelProductos.setBackground(CREMA);
-
-        //Panel Dashboard
-        JPanel panelDashboard = new JPanel();
-        panelDashboard.setBackground(CREMA);
-
-        pestañas.addTab("Usuarios", panelUsuarios);
-        pestañas.addTab("Productos", panelProductos);
-        pestañas.addTab("Dashboard", panelDashboard);
     }
+        private JPanel crearPanelUsuario(){
+            //Panel de Usuarios
+            JPanel panelUsuarios = new JPanel();
+            panelUsuarios.setBackground(CREMA);
+
+            return panelUsuarios;
+        };
+        private JPanel crearPanelProductos(){
+            //Panel de productos
+            JPanel panelProductos = new JPanel();
+            panelProductos.setBackground(CREMA);
+            return panelProductos;
+        }
+        private JPanel crearPanelDashboard(){
+            //Panel Dashboard
+            JPanel panelDashboard = new JPanel();
+            panelDashboard.setBackground(CREMA);
+            return panelDashboard;
+        }
     
 }

@@ -2,9 +2,22 @@ package vistas;
 
 import java.awt.Color;
 import java.awt.Font;
+
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.JTable;
+import javax.swing.JScrollPane;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.GridBagLayout;
+import java.awt.Dimension;
+import java.awt.Color;
+import java.awt.Font;
 
 public class VistaAdmin extends JFrame {
     private final Color CAFE = new Color(80, 64, 57);
@@ -30,13 +43,85 @@ public class VistaAdmin extends JFrame {
         pestañas.addTab("Dashboard", crearPanelDashboard());
 
     }
-        private JPanel crearPanelUsuario(){
-            //Panel de Usuarios
-            JPanel panelUsuarios = new JPanel();
-            panelUsuarios.setBackground(CREMA);
+    private JPanel crearPanelUsuario() {
+    // Panel principal de usuarios
+    JPanel panelUsuarios = new JPanel();
+    panelUsuarios.setBackground(CREMA);
+    panelUsuarios.setLayout(new BorderLayout(15, 15));
 
-            return panelUsuarios;
-        };
+    JLabel titulo = new JLabel("Panel de Administración de Usuarios");
+    titulo.setFont(new Font("Serif", Font.BOLD, 32));
+    titulo.setForeground(CAFE);
+    titulo.setBorder(
+        BorderFactory.createEmptyBorder(25, 30, 15, 30)
+    );
+    panelUsuarios.add(titulo, BorderLayout.NORTH);
+
+    // Columnas de la tabla
+    String[] columnas = {"RUT", "Nombre", "Apellido", "Correo"};
+
+    DefaultTableModel modelo = new DefaultTableModel(columnas, 0);
+
+    // Datos de prueba para visualizar la tabla
+    modelo.addRow(new Object[]{"12.345.678-9", "Usuario 1", "Apellido 1", "correo1@gmail.com"});
+    modelo.addRow(new Object[]{"13.456.789-0", "Usuario 2", "Apellido 2", "correo2@gmail.com"});
+    modelo.addRow(new Object[]{"14.567.890-1", "Usuario 3", "Apellido 3", "correo3@gmail.com"});
+    modelo.addRow(new Object[]{"15.678.901-2", "Usuario 4", "Apellido 4", "correo4@gmail.com"});
+
+    // Crear tabla
+    JTable tablaUsuario = new JTable(modelo);
+    tablaUsuario.setRowHeight(40);
+    tablaUsuario.setFont(new Font("Arial", Font.PLAIN, 13));
+    tablaUsuario.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
+    tablaUsuario.setForeground(CAFE);
+    tablaUsuario.setBackground(Color.WHITE);
+    tablaUsuario.setGridColor(CREMA);
+    tablaUsuario.setSelectionBackground(TERRACOTA);
+    tablaUsuario.setSelectionForeground(CREMA);
+    tablaUsuario.setBorder(BorderFactory.createLineBorder(TERRACOTA, 1));
+
+    // Encabezado de la tabla
+    tablaUsuario.getTableHeader().setBackground(CAFE);
+    tablaUsuario.getTableHeader().setBorder(BorderFactory.createLineBorder(CAFE, 1));;
+    tablaUsuario.getTableHeader().setPreferredSize(new Dimension(0,40));
+    tablaUsuario.getTableHeader().setForeground(Color.WHITE);
+    tablaUsuario.getTableHeader().setFont(new Font("Serif", Font.BOLD, 13));
+    tablaUsuario.getTableHeader().setReorderingAllowed(false);
+
+    // Panel que contiene la tabla
+    JScrollPane scrollTabla = new JScrollPane(tablaUsuario);
+    scrollTabla.setPreferredSize(new Dimension(1000, 500));
+    scrollTabla.setBorder(BorderFactory.createLineBorder(CREMA, 1));
+    scrollTabla.getViewport().setBackground(CREMA);
+    JPanel contenedorTabla = new JPanel(new GridBagLayout());
+    contenedorTabla.setBackground(CREMA);
+    contenedorTabla.add(scrollTabla);
+    panelUsuarios.add(contenedorTabla, BorderLayout.CENTER);
+    // Panel de botones
+    JPanel panelBotones = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 15));
+    panelBotones.setBackground(CREMA);
+
+    JButton btnAgregar = new JButton("Agregar");
+    JButton btnEliminar = new JButton("Eliminar");
+    JButton btnModificar = new JButton("Modificar");
+
+    // Estilo de botones
+    JButton[] botones = {btnAgregar, btnEliminar, btnModificar};
+
+    for (JButton boton : botones) {
+        boton.setBackground(TERRACOTA);
+        boton.setForeground(Color.WHITE);
+        boton.setFont(new Font("Arial", Font.BOLD, 13));
+        boton.setFocusPainted(false);
+        boton.setBorderPainted(false);
+        boton.setPreferredSize(new Dimension(130, 40));
+        panelBotones.add(boton);
+    }
+
+    panelUsuarios.add(panelBotones, BorderLayout.SOUTH);
+
+    return panelUsuarios;
+}
         private JPanel crearPanelProductos(){
             //Panel de productos
             JPanel panelProductos = new JPanel();

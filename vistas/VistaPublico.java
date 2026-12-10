@@ -166,12 +166,12 @@ private JPanel crearContenido() {
 }
 private void cargarProductosPrueba() {
 
-    listaProductos.add(new Producto("Capuccino", "$2.500", "Cafés"));
-    listaProductos.add(new Producto("Torta de chocolate", "$3.500", "Postres"));
-    listaProductos.add(new Producto("Croissant", "$1.800", "Otros"));
-    listaProductos.add(new Producto("Latte frío", "$2.800", "Cafés"));
-    listaProductos.add(new Producto("Cheesecake", "$3.200", "Postres"));
-    listaProductos.add(new Producto("Mocaccino", "$2.900", "Cafés"));
+    listaProductos.add(new Producto("Capuccino", 2.500, 10, "Cafés", null));
+    listaProductos.add(new Producto("Torta de chocolate", 3.500, 5, "Postres", null));
+    listaProductos.add(new Producto("Croissant", 1.800, 15, "Otros", null));
+    listaProductos.add(new Producto("Latte frío", 2.800, 8, "Cafés", null));
+    listaProductos.add(new Producto("Cheesecake", 3.200, 7, "Postres", null));
+    listaProductos.add(new Producto("Mocaccino", 2.900, 12, "Cafés", null));
 }
 
 }

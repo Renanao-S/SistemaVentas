@@ -11,7 +11,7 @@ public class TarjetaProducto extends JPanel {
     private final Color CREMA = new Color(255, 249, 239);
     private final Color TERRACOTA = new Color(174, 97, 87);
 
-    public TarjetaProducto(String nombre, String precio) {
+    public TarjetaProducto(String nombre, Double precio) {
 
         setLayout(new BorderLayout(0, 10));
         setBackground(CREMA);
@@ -43,7 +43,7 @@ public class TarjetaProducto extends JPanel {
         );
         etiquetaNombre.setForeground(CAFE);
 
-        JLabel etiquetaPrecio = new JLabel(precio);
+        JLabel etiquetaPrecio = new JLabel("$" + String.format("%.2f", precio));
         etiquetaPrecio.setFont(
             new Font("Arial", Font.BOLD, 15)
         );

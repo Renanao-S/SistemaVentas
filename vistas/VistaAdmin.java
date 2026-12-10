@@ -6,9 +6,12 @@ import java.awt.Font;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JTextField;
 import javax.swing.JTabbedPane;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.JTable;
@@ -61,15 +64,15 @@ public class VistaAdmin extends JFrame {
     panelUsuarios.add(titulo, BorderLayout.NORTH);
 
     // Columnas de la tabla
-    String[] columnas = {"RUT", "Nombre", "Apellido", "Correo"};
+    String[] columnas = {"RUT", "Nombre", "Apellido", "Correo"," Rol"};
 
     DefaultTableModel modelo = new DefaultTableModel(columnas, 0);
 
     // Datos de prueba para visualizar la tabla
-    modelo.addRow(new Object[]{"12.345.678-9", "Usuario 1", "Apellido 1", "correo1@gmail.com"});
-    modelo.addRow(new Object[]{"13.456.789-0", "Usuario 2", "Apellido 2", "correo2@gmail.com"});
-    modelo.addRow(new Object[]{"14.567.890-1", "Usuario 3", "Apellido 3", "correo3@gmail.com"});
-    modelo.addRow(new Object[]{"15.678.901-2", "Usuario 4", "Apellido 5", "correo4@gmail.com"});
+    modelo.addRow(new Object[]{"12.345.678-9", "Usuario 1", "Apellido 1", "correo1@gmail.com", "Administrador"});
+    modelo.addRow(new Object[]{"13.456.789-0", "Usuario 2", "Apellido 2", "correo2@gmail.com", "Usuario"});
+    modelo.addRow(new Object[]{"14.567.890-1", "Usuario 3", "Apellido 3", "correo3@gmail.com", "Vendedor"});
+    modelo.addRow(new Object[]{"15.678.901-2", "Usuario 4", "Apellido 5", "correo4@gmail.com", "Vendedor"});
 
     // Crear tabla
     JTable tablaUsuario = new JTable(modelo);
@@ -135,7 +138,128 @@ public class VistaAdmin extends JFrame {
     panelCentral.add(panelBotones);
 
     panelUsuarios.add(panelCentral, BorderLayout.CENTER);
+
+    //Lógica para agregar, eliminar y modificar usuarios se implementará aquí
+    btnAgregar.addActionListener(e -> {
+        // Lógica para agregar un usuario
+        JFrame nuevoUsuario = new JFrame("Agregar Usuario");
+        nuevoUsuario.setSize(400, 600);
+        nuevoUsuario.setLocationRelativeTo(null);
+        nuevoUsuario.setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+        nuevoUsuario.setResizable(false);
+        nuevoUsuario.setVisible(true);
+        JPanel panelAgregar = new JPanel();
+        panelAgregar.setLayout(null);
+        panelAgregar.setBackground(CREMA);
+
+        JLabel lblTitulo = new JLabel("Agregar Usuario");
+        lblTitulo.setFont(new Font("Serif", Font.BOLD, 24));
+        lblTitulo.setForeground(CAFE);
+        lblTitulo.setBounds(100, 20, 300, 30);
+        panelAgregar.add(lblTitulo);
+        
+        JLabel lblRut = new JLabel("RUT:");
+        lblRut.setFont(new Font("Arial", Font.BOLD, 14));
+        lblRut.setBounds(70, 70, 100, 30);
+        lblRut.setForeground(TERRACOTA);
+        panelAgregar.add(lblRut);
+        JTextField txtRut = new JTextField();
+        txtRut.setFont(new Font("Arial", Font.PLAIN, 14));
+        txtRut.setForeground(CAFE);
+        txtRut.setBorder(BorderFactory.createLineBorder(CAFE, 1));
+        txtRut.setBounds(70, 100, 250, 30);
+        panelAgregar.add(txtRut);
+
+        JLabel lblNombre = new JLabel("Nombre:");
+        lblNombre.setFont(new Font("Arial", Font.BOLD, 14));
+        lblNombre.setBounds(70, 140, 100, 30);
+        lblNombre.setForeground(TERRACOTA);
+        panelAgregar.add(lblNombre);
+        JTextField txtNombre = new JTextField();
+        txtNombre.setFont(new Font("Arial", Font.PLAIN, 14));
+        txtNombre.setForeground(CAFE);
+        txtNombre.setBorder(BorderFactory.createLineBorder(CAFE, 1));
+        txtNombre.setBounds(70, 170, 250, 30);
+        panelAgregar.add(txtNombre);
+
+        JLabel lblApellido = new JLabel("Apellido:");
+        lblApellido.setFont(new Font("Arial", Font.BOLD, 14));
+        lblApellido.setBounds(70, 210, 100, 30);
+        lblApellido.setForeground(TERRACOTA);
+        panelAgregar.add(lblApellido);
+        JTextField txtApellido = new JTextField();
+        txtApellido.setFont(new Font("Arial", Font.PLAIN, 14));
+        txtApellido.setForeground(CAFE);
+        txtApellido.setBorder(BorderFactory.createLineBorder(CAFE, 1));
+        txtApellido.setBounds(70, 240, 250, 30);
+        panelAgregar.add(txtApellido);
+
+        JLabel lblCorreo = new JLabel("Correo:");
+        lblCorreo.setFont(new Font("Arial", Font.BOLD, 14));
+        lblCorreo.setBounds(70, 280, 100, 30);
+        lblCorreo.setForeground(TERRACOTA);
+        panelAgregar.add(lblCorreo);
+        JTextField txtCorreo = new JTextField();
+        txtCorreo.setFont(new Font("Arial", Font.PLAIN, 14));
+        txtCorreo.setForeground(CAFE);
+        txtCorreo.setBorder(BorderFactory.createLineBorder(CAFE, 1));
+        txtCorreo.setBounds(70, 310, 250, 30);
+        panelAgregar.add(txtCorreo);
+
+        JLabel lblContraseña = new JLabel("Contraseña:");
+        lblContraseña.setFont(new Font("Arial", Font.BOLD, 14));
+        lblContraseña.setBounds(70, 350, 100, 30);
+        lblContraseña.setForeground(TERRACOTA);
+        panelAgregar.add(lblContraseña);
+        JTextField txtContraseña = new JTextField();
+        txtContraseña.setFont(new Font("Arial", Font.PLAIN, 14));
+        txtContraseña.setForeground(CAFE);
+        txtContraseña.setBorder(BorderFactory.createLineBorder(CAFE, 1));
+        txtContraseña.setBounds(70, 380, 250, 30);
+        panelAgregar.add(txtContraseña);
+        
+        JLabel lblRol = new JLabel("Rol:");
+        lblRol.setFont(new Font("Arial", Font.BOLD, 14));
+        lblRol.setBounds(70, 420, 100, 30);
+        lblRol.setForeground(TERRACOTA);
+        panelAgregar.add(lblRol);
+        String[]  roles = {"Seleccionar rol","Administrador", "Usuario", "Vendedor"};
+        JComboBox<String> cmbRol = new JComboBox<>(roles);
+        cmbRol.setFont(new Font("Arial", Font.PLAIN, 14));
+        cmbRol.setForeground(CAFE);
+        cmbRol.setBorder(BorderFactory.createLineBorder(CAFE, 1));
+        cmbRol.setBounds(70, 450, 250, 30);
+        panelAgregar.add(cmbRol);
+
+        JButton btnGuardar = new JButton("Guardar");
+        btnGuardar.setBackground(TERRACOTA);
+        btnGuardar.setForeground(Color.WHITE);
+        btnGuardar.setFont(new Font("Arial", Font.BOLD, 14));
+        btnGuardar.setBorder(null);
+        btnGuardar.setBounds(120, 500, 150, 40);
+        panelAgregar.add(btnGuardar);
+        btnGuardar.addActionListener(ex ->{
+            if(txtRut.getText().isEmpty() || txtNombre.getText().isEmpty() || txtApellido.getText().isEmpty() || txtCorreo.getText().isEmpty() || cmbRol.getSelectedIndex() == 0){
+                JOptionPane.showMessageDialog(nuevoUsuario, "Por favor complete todos los campos.", "Error", JOptionPane.ERROR_MESSAGE);
+            }else{
+                modelo.addRow(new Object[]{
+                txtRut.getText(),
+                txtNombre.getText(),
+                txtApellido.getText(),
+                txtCorreo.getText(),
+                cmbRol.getSelectedItem().toString()
+            });
+                JOptionPane.showMessageDialog(nuevoUsuario, "Usuario agregado correctamente.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
+                nuevoUsuario.dispose();
+            }
+        });
+
+        nuevoUsuario.add(panelAgregar);
+        
+        
+    });
     return panelUsuarios;
+    
 }
 
 //---------------------------------------------------------------------------------------------------------

@@ -13,9 +13,9 @@ public class main{
     
     VistaAdmin vistaAdmin = new VistaAdmin();
     vistaAdmin.setVisible(true);
-    //SwingUtilities.invokeLater(() -> {
-        //VistaPublico vista = new VistaPublico();
-        //vista.setVisible(true);
-    //});
+    SwingUtilities.invokeLater(() -> {
+        VistaPublico vista = new VistaPublico();
+        vista.setVisible(true);
+    });
     }   
 }

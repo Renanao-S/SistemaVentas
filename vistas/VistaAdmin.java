@@ -30,7 +30,7 @@ import java.io.File;
 
 public class VistaAdmin extends JFrame {
     private final Color CAFE = new Color(80, 64, 57);
-    private final Color CREMA = new Color(255, 249, 239);
+    private final Color CREMA = new Color(245, 226, 191);
     private final Color TERRACOTA = new Color(174, 97, 87);
     public VistaAdmin(){
         setTitle("Administrador");
@@ -86,10 +86,10 @@ public class VistaAdmin extends JFrame {
     tablaUsuario.setFont(new Font("Arial", Font.PLAIN, 13));
     tablaUsuario.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
     tablaUsuario.setForeground(CAFE);
-    tablaUsuario.setBackground(Color.WHITE);
+    tablaUsuario.setBackground(new Color(255, 249, 239));
     tablaUsuario.setGridColor(CREMA);
     tablaUsuario.setSelectionBackground(TERRACOTA);
-    tablaUsuario.setSelectionForeground(CREMA);
+    tablaUsuario.setSelectionForeground(Color.WHITE);
     tablaUsuario.setBorder(BorderFactory.createLineBorder(TERRACOTA, 1));
 
     // Encabezado de la tabla
@@ -301,10 +301,10 @@ public class VistaAdmin extends JFrame {
             tablaProducto.setFont(new Font("Arial", Font.PLAIN, 13));
             tablaProducto.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
             tablaProducto.setForeground(CAFE);
-            tablaProducto.setBackground(Color.WHITE);
+            tablaProducto.setBackground(new Color(255, 249, 239));
             tablaProducto.setGridColor(CREMA);
             tablaProducto.setSelectionBackground(TERRACOTA);
-            tablaProducto.setSelectionForeground(CREMA);
+            tablaProducto.setSelectionForeground(Color.WHITE);
             tablaProducto.setBorder(BorderFactory.createLineBorder(TERRACOTA, 1));
 
             // Encabezado de la tabla

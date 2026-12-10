@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.Font;
 
 import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -18,6 +19,7 @@ import java.awt.GridBagLayout;
 import java.awt.Dimension;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.SwingConstants;
+import java.awt.Component;
 import java.awt.Color;
 import java.awt.Font;
 
@@ -36,7 +38,7 @@ public class VistaAdmin extends JFrame {
         //Creación de pestañas
         JTabbedPane pestañas = new JTabbedPane();
         pestañas.setBounds(0, 0, 1200, 750);
-        pestañas.setBackground(TERRACOTA);
+        pestañas.setBackground(CAFE);
         pestañas.setForeground(Color.WHITE);
         add(pestañas);
 
@@ -101,7 +103,7 @@ public class VistaAdmin extends JFrame {
     JPanel contenedorTabla = new JPanel(new GridBagLayout());
     contenedorTabla.setBackground(CREMA);
     contenedorTabla.add(scrollTabla);
-    panelUsuarios.add(contenedorTabla, BorderLayout.CENTER);
+
     // Panel de botones
     JPanel panelBotones = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 15));
     panelBotones.setBackground(CREMA);
@@ -123,8 +125,17 @@ public class VistaAdmin extends JFrame {
         panelBotones.add(boton);
     }
 
-    panelUsuarios.add(panelBotones, BorderLayout.SOUTH);
+    JPanel panelCentral = new JPanel();
+    panelCentral.setLayout(new BoxLayout(panelCentral, BoxLayout.Y_AXIS));
+    panelCentral.setBackground(CREMA);
 
+    contenedorTabla.setAlignmentX(Component.CENTER_ALIGNMENT);
+    contenedorTabla.setMaximumSize(contenedorTabla.getPreferredSize());
+
+    panelCentral.add(contenedorTabla);
+    panelCentral.add(panelBotones);
+
+    panelUsuarios.add(panelCentral, BorderLayout.CENTER);
     return panelUsuarios;
 }
         private JPanel crearPanelProductos(){

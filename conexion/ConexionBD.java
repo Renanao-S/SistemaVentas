@@ -16,7 +16,6 @@ public class ConexionBD {
         try {
             // Carga el conector MySQL que debe estar en la carpeta lib.
             Class.forName("com.mysql.cj.jdbc.Driver");
-            System.out.println("Conexión con éxito");
         } catch (ClassNotFoundException e) {
             throw new SQLException(
                     "No se encontro el conector MySQL en la carpeta lib", e);

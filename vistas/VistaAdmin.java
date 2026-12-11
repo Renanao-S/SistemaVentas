@@ -2,6 +2,9 @@ package vistas;
 
 import java.awt.Color;
 import java.awt.Font;
+import modelo.Usuario;
+import controles.registrarUsuario;
+import controles.Encriptar;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -67,15 +70,9 @@ public class VistaAdmin extends JFrame {
     panelUsuarios.add(titulo, BorderLayout.NORTH);
 
     // Columnas de la tabla
-    String[] columnas = {"RUT", "Nombre", "Apellido", "Correo"," Rol"};
+    String[] columnas = {"RUT", "Nombre", "Apellido", "Correo"," Rol", "Estado"};
 
     DefaultTableModel modelo = new DefaultTableModel(columnas, 0);
-
-    // Datos de prueba para visualizar la tabla
-    modelo.addRow(new Object[]{"12.345.678-9", "Usuario 1", "Apellido 1", "correo1@gmail.com", "Administrador"});
-    modelo.addRow(new Object[]{"13.456.789-0", "Usuario 2", "Apellido 2", "correo2@gmail.com", "Usuario"});
-    modelo.addRow(new Object[]{"14.567.890-1", "Usuario 3", "Apellido 3", "correo3@gmail.com", "Vendedor"});
-    modelo.addRow(new Object[]{"15.678.901-2", "Usuario 4", "Apellido 5", "correo4@gmail.com", "Vendedor"});
 
     // Crear tabla
     JTable tablaUsuario = new JTable(modelo);
@@ -116,9 +113,10 @@ public class VistaAdmin extends JFrame {
     JButton btnAgregar = new JButton("Agregar");
     JButton btnEliminar = new JButton("Eliminar");
     JButton btnModificar = new JButton("Modificar");
+    JButton btnBuscar = new JButton("Buscar");
 
     // Estilo de botones
-    JButton[] botones = {btnAgregar, btnEliminar, btnModificar};
+    JButton[] botones = {btnAgregar, btnEliminar, btnModificar, btnBuscar};
 
     for (JButton boton : botones) {
         boton.setBackground(TERRACOTA);
@@ -126,7 +124,7 @@ public class VistaAdmin extends JFrame {
         boton.setFont(new Font("Arial", Font.BOLD, 13));
         boton.setFocusPainted(false);
         boton.setBorderPainted(false);
-        boton.setPreferredSize(new Dimension(130, 40));
+        boton.setPreferredSize(new Dimension(120, 40));
         panelBotones.add(boton);
     }
 
@@ -245,14 +243,33 @@ public class VistaAdmin extends JFrame {
             if(txtRut.getText().isEmpty() || txtNombre.getText().isEmpty() || txtApellido.getText().isEmpty() || txtCorreo.getText().isEmpty() || cmbRol.getSelectedIndex() == 0){
                 JOptionPane.showMessageDialog(nuevoUsuario, "Por favor complete todos los campos.", "Error", JOptionPane.ERROR_MESSAGE);
             }else{
-                modelo.addRow(new Object[]{
-                txtRut.getText(),
-                txtNombre.getText(),
-                txtApellido.getText(),
-                txtCorreo.getText(),
-                cmbRol.getSelectedItem().toString()
-            });
-                JOptionPane.showMessageDialog(nuevoUsuario, "Usuario agregado correctamente.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
+                String contraseñaHash = Encriptar.encriptarContraseña(
+                txtContraseña.getText()
+);
+                //Lógica para añadir usuarios a la base de datos
+                Usuario usuario = new Usuario(
+                    txtRut.getText(),
+                    txtNombre.getText(),
+                    txtApellido.getText(),
+                    txtCorreo.getText(),
+                    contraseñaHash,
+                    cmbRol.getSelectedItem().toString().toUpperCase(),
+                    "ACTIVO" // estado por defecto
+                );  
+                registrarUsuario control = new registrarUsuario();
+                boolean exito = control.guardarUsuario(usuario);
+                if(exito){
+                    JOptionPane.showMessageDialog(nuevoUsuario,"Usuario aregado correctamente");
+                    modelo.addRow(new Object[]{
+                    usuario.getRut(),
+                    usuario.getNombre(),
+                    usuario.getApellido(),
+                    usuario.getCorreo(),
+                    usuario.getRol(),
+                    usuario.getEstado()});
+                }else{
+                    JOptionPane.showMessageDialog(nuevoUsuario, "Error al agregar usuario","Error",JOptionPane.ERROR_MESSAGE);
+                }        
                 nuevoUsuario.dispose();
             }
         });

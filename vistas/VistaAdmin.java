@@ -30,11 +30,15 @@ import javax.swing.SwingConstants;
 import java.awt.Component;
 import java.awt.Image;
 import java.io.File;
+import java.util.ArrayList;
+
+
 
 public class VistaAdmin extends JFrame {
     private final Color CAFE = new Color(80, 64, 57);
     private final Color CREMA = new Color(245, 226, 191);
     private final Color TERRACOTA = new Color(174, 97, 87);
+    private DefaultTableModel modelo;
     public VistaAdmin(){
         setTitle("Administrador");
         setSize(1200, 750);
@@ -55,6 +59,22 @@ public class VistaAdmin extends JFrame {
         pestañas.addTab("Dashboard", crearPanelDashboard());
 
     }
+    public void cargarUsuarios(){
+        modelo.setRowCount(0);
+        registrarUsuario registrarUsuario= new registrarUsuario();
+        ArrayList<Usuario> usuarios = registrarUsuario.listarUsuario();
+        for(  Usuario usuario : usuarios){
+            modelo.addRow(new Object[]{
+                usuario.getRut(),
+                usuario.getNombre(),
+                usuario.getApellido(),
+                usuario.getCorreo(),
+                usuario.getRol(),
+                usuario.getEstado()
+            });
+        }
+
+    }
     private JPanel crearPanelUsuario() {
     // Panel principal de usuarios
     JPanel panelUsuarios = new JPanel();
@@ -72,7 +92,7 @@ public class VistaAdmin extends JFrame {
     // Columnas de la tabla
     String[] columnas = {"RUT", "Nombre", "Apellido", "Correo"," Rol", "Estado"};
 
-    DefaultTableModel modelo = new DefaultTableModel(columnas, 0);
+    modelo = new DefaultTableModel(columnas, 0);
 
     // Crear tabla
     JTable tablaUsuario = new JTable(modelo);
@@ -105,6 +125,8 @@ public class VistaAdmin extends JFrame {
     JPanel contenedorTabla = new JPanel(new GridBagLayout());
     contenedorTabla.setBackground(CREMA);
     contenedorTabla.add(scrollTabla);
+
+    cargarUsuarios();
 
     // Panel de botones
     JPanel panelBotones = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 15));

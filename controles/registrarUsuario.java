@@ -28,25 +28,39 @@ public class registrarUsuario {
             return false;
         }
     }
-    public boolean listarUsuario(){
-        String sql = "SELECT Rut, Nombre, Apellido, Correo, Rol, Estado FROM usuarios";
+    public ArrayList<Usuario> listarUsuario(){
+        String sql = "SELECT * FROM usuarios";
+        ArrayList<Usuario> usuarios = new ArrayList<>();
         try(Connection conexion = ConexionBD.conectar();
             PreparedStatement statement = conexion.prepareStatement(sql);
-            ResultSet resultSet = statement.executeQuery()) {
+            ResultSet resultado = statement.executeQuery()) {
             
-            ArrayList<Usuario> usuarios = new ArrayList<>();
-            while (resultSet.next()) {
-                String rut = resultSet.getString("rut");
-                String nombre = resultSet.getString("nombre");
-                String apellido = resultSet.getString("apellido");
-                String correo = resultSet.getString("correo");
-                String rol = resultSet.getString("rol");
-                String estado = resultSet.getString("estado");
+            while (resultado.next()) {
+                Usuario usuario = new Usuario(
+                    resultado.getString("rut"),
+                    resultado.getString("nombre"),
+                    resultado.getString("apellido"),
+                    resultado.getString("correo"),
+                    resultado.getString("contrasena_hash"),
+                    resultado.getString("rol"),
+                    resultado.getString("estado")
+                );
+                usuarios.add(usuario);
             }
-            // Aquí puedes hacer algo con la lista de usuarios, como imprimirlos o retornarlos
-            return true;
         } catch (SQLException e) {
             System.out.println("Error al listar usuarios: " + e.getMessage());
+        }
+        return usuarios;
+    }
+
+    public boolean eliminarUsuario(String rut){
+        String sql = "DELETE FROM usuarios WHERE rut = ?";
+        try(Connection conexion = ConexionBD.conectar();
+            PreparedStatement sentencia = conexion.prepareStatement(sql)){
+                sentencia.setString(1, rut);
+                return sentencia.executeUpdate() > 0;
+        }catch(SQLException e){
+            System.out.println("El usuario no se pudo eliminar");
             return false;
         }
     }

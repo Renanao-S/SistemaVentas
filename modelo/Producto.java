@@ -3,15 +3,17 @@ public class Producto {
 
     private String codigo;
     private String nombre;
+    private String descripcion;
     private double precio;
     private int stock;
     private String categoria;
     private byte[] imagen;
-    private Boolean estado;
+    private String estado;
 
-    public Producto(String codigo, String nombre, double precio, int stock, String categoria, byte[] imagen, boolean estado) {
+    public Producto(String codigo, String nombre, String descripcion, double precio, int stock, String categoria, byte[] imagen, String estado) {
         this.codigo = codigo;
         this.nombre = nombre;
+        this.nombre = descripcion;
         this.precio = precio;
         this.stock = stock;
         this.categoria = categoria;
@@ -25,6 +27,10 @@ public class Producto {
 
     public String getNombre() {
         return nombre;
+    }
+
+    public String getDescripcion(){
+        return descripcion;
     }
 
     public double getPrecio() {
@@ -43,7 +49,7 @@ public class Producto {
         return categoria;
     }
 
-    public boolean getEstado(){
+    public String getEstado(){
         return estado;
     }
 }

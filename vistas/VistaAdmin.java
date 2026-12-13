@@ -469,7 +469,9 @@ public class VistaAdmin extends JFrame {
             if(txtRut.getText().isEmpty() || txtNombre.getText().isEmpty() || txtApellido.getText().isEmpty() || txtCorreo.getText().isEmpty() || cmbRol.getSelectedIndex() == 0){
                 JOptionPane.showMessageDialog(nuevoUsuario, "Por favor complete todos los campos.", "Error", JOptionPane.ERROR_MESSAGE);
             }else{
-                String contraseñaHash = Encriptar.encriptarContraseña(
+                int largo = txtRut.getText().length();
+                if(largo == 10){
+                    String contraseñaHash = Encriptar.encriptarContraseña(
                 txtContraseña.getText()
 );
                 //Lógica para añadir usuarios a la base de datos
@@ -497,7 +499,9 @@ public class VistaAdmin extends JFrame {
                     JOptionPane.showMessageDialog(nuevoUsuario, "Error al agregar usuario","Error",JOptionPane.ERROR_MESSAGE);
                 }        
                 nuevoUsuario.dispose();
+                }
             }
+            JOptionPane.showMessageDialog(panelAgregar, "El formato del rut debe ser de 9 u 10 caracteres","Formato inválido",JOptionPane.ERROR_MESSAGE);
         });
 
         nuevoUsuario.add(panelAgregar);

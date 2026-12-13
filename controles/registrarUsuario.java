@@ -60,8 +60,53 @@ public class registrarUsuario {
                 sentencia.setString(1, rut);
                 return sentencia.executeUpdate() > 0;
         }catch(SQLException e){
-            System.out.println("El usuario no se pudo eliminar");
+            System.out.println("El usuario no se pudo eliminar" + e.getMessage());
             return false;
         }
+    }
+
+    public boolean modificarUsuario(String rutAnterior, Usuario usuario){
+        String sql = "UPDATE usuarios SET rut = ?, nombre = ?, " 
+                       + "apellido = ?, correo = ?," 
+                       + "rol = ?, estado = ? WHERE rut = ?";
+        try(Connection conexion = ConexionBD.conectar();
+            PreparedStatement sentencia = conexion.prepareStatement(sql)){
+                sentencia.setString(1,usuario.getRut());
+                sentencia.setString(2,usuario.getNombre());
+                sentencia.setString(3, usuario.getApellido());
+                sentencia.setString(4, usuario.getCorreo());
+                sentencia.setString(5, usuario.getRol());
+                sentencia.setString(6,usuario.getEstado());
+                sentencia.setString(7, rutAnterior);
+                return sentencia.executeUpdate() > 0;
+        }catch(SQLException e){
+            System.out.println("EL usuario no se ha podido modificar" + e.getMessage());
+            return false;
+        }
+    }
+    public Usuario buscarUsuario(String codigo){
+        String sql = "SELECT * FROM usuarios WHERE rut = ? or nombre LIKE?";
+        try(Connection conexion = ConexionBD.conectar();
+            PreparedStatement sentencia = conexion.prepareStatement(sql)){
+                sentencia.setString(1, codigo);
+                sentencia.setString(2, "%" + codigo + "%");
+
+                ResultSet resultado = sentencia.executeQuery();
+                while(resultado.next()){
+                    Usuario usuario = new Usuario(
+                        resultado.getString("rut"),
+                        resultado.getString("nombre"),
+                        resultado.getString("apellido"),
+                        resultado.getString("correo"),
+                        resultado.getString("contrasena_hash"),
+                        resultado.getString("rol"),
+                        resultado.getString("estado")
+                    );
+                    return usuario;
+                }                     
+            }catch(SQLException e){
+                System.out.println("Error al buscar el usuario " + e.getMessage());
+            }
+            return null;
     }
 }

@@ -10,18 +10,21 @@ import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.JTabbedPane;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.JTable;
 import javax.swing.JScrollPane;
 import java.awt.BorderLayout;
+import java.awt.Checkbox;
 import java.awt.FlowLayout;
 import java.awt.GridBagLayout;
 import java.awt.Dimension;
@@ -31,8 +34,6 @@ import java.awt.Component;
 import java.awt.Image;
 import java.io.File;
 import java.util.ArrayList;
-
-
 
 public class VistaAdmin extends JFrame {
     private final Color CAFE = new Color(80, 64, 57);
@@ -59,6 +60,9 @@ public class VistaAdmin extends JFrame {
         pestañas.addTab("Dashboard", crearPanelDashboard());
 
     }
+    //instancia universal al CRUD de usuarios
+    registrarUsuario registrarUsuario = new registrarUsuario();
+
     public void cargarUsuarios(){
         modelo.setRowCount(0);
         registrarUsuario registrarUsuario= new registrarUsuario();
@@ -162,7 +166,207 @@ public class VistaAdmin extends JFrame {
 
     panelUsuarios.add(panelCentral, BorderLayout.CENTER);
 
-    //Lógica para agregar, eliminar y modificar usuarios se implementará aquí
+    //Lógica para eliminar usuarios
+    btnEliminar.addActionListener(e ->{
+            int seleccion = tablaUsuario.getSelectedRow();
+            if(seleccion >= 0){
+                int respuesta = JOptionPane.showConfirmDialog(panelUsuarios, "¿Desea eliminar el usuario?","Eliminar",JOptionPane.YES_NO_OPTION);
+                if(respuesta == 0){
+                    String rutElegido = tablaUsuario.getValueAt(seleccion, 0).toString();
+                    if(registrarUsuario.eliminarUsuario(rutElegido)){
+                        JOptionPane.showMessageDialog(panelUsuarios, "Usuario eliminado con éxito","Éxito",JOptionPane.INFORMATION_MESSAGE);
+                        modelo.removeRow(seleccion);
+                    }else{
+                        JOptionPane.showMessageDialog(panelUsuarios, "El usuario no se ha podido eliminar");
+                    }
+                }else{
+                    JOptionPane.showMessageDialog(panelUsuarios, "El usuario no se ha podido eliminar");
+                }
+            }else
+                JOptionPane.showMessageDialog(panelUsuarios, "Debe seleccionar una fila existente","Error",JOptionPane.ERROR_MESSAGE);
+        });
+
+    btnBuscar.addActionListener(e ->{
+        String busqueda = JOptionPane.showInputDialog("Buscar Usuario").trim();
+        if(busqueda != null && !busqueda.trim().isEmpty()){
+            Usuario usuario = registrarUsuario.buscarUsuario(busqueda);
+            if(usuario != null){
+                modelo.setRowCount(0);
+
+                modelo.addRow(new Object[]{
+                    usuario.getRut(),
+                    usuario.getNombre(),
+                    usuario.getApellido(),
+                    usuario.getCorreo(),
+                    usuario.getRol(),
+                    usuario.getEstado()
+                });
+            }else{
+                cargarUsuarios();
+                JOptionPane.showMessageDialog(panelUsuarios, "Usuario no encontrado");
+            }
+        }
+    });
+
+    
+    btnModificar.addActionListener(e -> {
+        int seleccion = tablaUsuario.getSelectedRow();
+        if (seleccion >= 0) {
+            String codigo_anterior = modelo.getValueAt(seleccion, 0).toString();
+
+            JFrame nuevoUsuario = new JFrame("Modificar Usuario");
+            nuevoUsuario.setSize(400, 560);
+            nuevoUsuario.setLocationRelativeTo(null);
+            nuevoUsuario.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+            nuevoUsuario.setResizable(false);
+
+            JPanel panelModificar = new JPanel();
+            panelModificar.setLayout(null);
+            panelModificar.setBackground(CREMA);
+
+            JLabel lblTitulo = new JLabel("Modificar Usuario");
+            lblTitulo.setFont(new Font("Serif", Font.BOLD, 24));
+            lblTitulo.setForeground(CAFE);
+            lblTitulo.setBounds(100, 20, 300, 30);
+            panelModificar.add(lblTitulo);
+
+            JLabel lblRut = new JLabel("RUT:");
+            lblRut.setFont(new Font("Arial", Font.BOLD, 14));
+            lblRut.setBounds(70, 70, 100, 30);
+            lblRut.setForeground(TERRACOTA);
+            panelModificar.add(lblRut);
+            JTextField txtRut = new JTextField();
+            txtRut.setFont(new Font("Arial", Font.PLAIN, 14));
+            txtRut.setForeground(CAFE);
+            txtRut.setBorder(BorderFactory.createLineBorder(CAFE, 1));
+            txtRut.setBounds(70, 100, 250, 30);
+            panelModificar.add(txtRut);
+
+            JLabel lblNombre = new JLabel("Nombre:");
+            lblNombre.setFont(new Font("Arial", Font.BOLD, 14));
+            lblNombre.setBounds(70, 140, 100, 30);
+            lblNombre.setForeground(TERRACOTA);
+            panelModificar.add(lblNombre);
+            JTextField txtNombre = new JTextField();
+            txtNombre.setFont(new Font("Arial", Font.PLAIN, 14));
+            txtNombre.setForeground(CAFE);
+            txtNombre.setBorder(BorderFactory.createLineBorder(CAFE, 1));
+            txtNombre.setBounds(70, 170, 250, 30);
+            panelModificar.add(txtNombre);
+
+            JLabel lblApellido = new JLabel("Apellido:");
+            lblApellido.setFont(new Font("Arial", Font.BOLD, 14));
+            lblApellido.setBounds(70, 210, 100, 30);
+            lblApellido.setForeground(TERRACOTA);
+            panelModificar.add(lblApellido);
+            JTextField txtApellido = new JTextField();
+            txtApellido.setFont(new Font("Arial", Font.PLAIN, 14));
+            txtApellido.setForeground(CAFE);
+            txtApellido.setBorder(BorderFactory.createLineBorder(CAFE, 1));
+            txtApellido.setBounds(70, 240, 250, 30);
+            panelModificar.add(txtApellido);
+
+            JLabel lblCorreo = new JLabel("Correo:");
+            lblCorreo.setFont(new Font("Arial", Font.BOLD, 14));
+            lblCorreo.setBounds(70, 280, 100, 30);
+            lblCorreo.setForeground(TERRACOTA);
+            panelModificar.add(lblCorreo);
+            JTextField txtCorreo = new JTextField();
+            txtCorreo.setFont(new Font("Arial", Font.PLAIN, 14));
+            txtCorreo.setForeground(CAFE);
+            txtCorreo.setBorder(BorderFactory.createLineBorder(CAFE, 1));
+            txtCorreo.setBounds(70, 310, 250, 30);
+            panelModificar.add(txtCorreo);
+
+            JLabel lblRol = new JLabel("Rol:");
+            lblRol.setFont(new Font("Arial", Font.BOLD, 14));
+            lblRol.setBounds(70, 340, 100, 30);
+            lblRol.setForeground(TERRACOTA);
+            panelModificar.add(lblRol);
+            String[] roles = {
+                "ADMINISTRADOR",
+                "CLIENTE",
+                "VENDEDOR"
+            };
+            JComboBox<String> cmbRol = new JComboBox<>(roles);
+            cmbRol.setFont(new Font("Arial", Font.PLAIN, 14));
+            cmbRol.setForeground(CAFE);
+            cmbRol.setBorder(BorderFactory.createLineBorder(CAFE, 1));
+            cmbRol.setBounds(70, 380, 250, 30);
+            panelModificar.add(cmbRol);
+
+            JCheckBox isActivo = new JCheckBox("Activo");
+            isActivo.setBounds(70, 420, 100, 30);
+            isActivo.setFont(new Font("Arial", Font.BOLD, 14));
+            isActivo.setBackground(CREMA);
+            isActivo.setForeground(TERRACOTA);
+            panelModificar.add(isActivo);
+
+            JButton btnGuardarModificar = new JButton("Guardar");
+            btnGuardarModificar.setBackground(TERRACOTA);
+            btnGuardarModificar.setForeground(Color.WHITE);
+            btnGuardarModificar.setFont(new Font("Arial", Font.BOLD, 14));
+            btnGuardarModificar.setBorder(null);
+            btnGuardarModificar.setBounds(120, 460, 150, 40);
+            panelModificar.add(btnGuardarModificar);
+
+            txtRut.setText(modelo.getValueAt(seleccion, 0).toString());
+            txtNombre.setText(modelo.getValueAt(seleccion, 1).toString());
+            txtApellido.setText(modelo.getValueAt(seleccion, 2).toString());
+            txtCorreo.setText(modelo.getValueAt(seleccion, 3).toString());
+            cmbRol.setSelectedItem(modelo.getValueAt(seleccion, 4));
+            isActivo.setSelected(
+                modelo.getValueAt(seleccion, 5).toString().equals("ACTIVO")
+            );
+            btnGuardarModificar.addActionListener(ex -> {
+                String estado;
+                if (isActivo.isSelected()) {
+                    estado = "ACTIVO";
+                } else {
+                    estado = "INACTIVO";
+                }
+                Usuario usuario = new Usuario(
+                    txtRut.getText(),
+                    txtNombre.getText(),
+                    txtApellido.getText(),
+                    txtCorreo.getText(),
+                    null,
+                    cmbRol.getSelectedItem().toString(),
+                    estado
+                );
+                if (registrarUsuario.modificarUsuario(codigo_anterior, usuario)) {
+                    // Actualizar la tabla
+                    modelo.setValueAt(usuario.getRut(), seleccion, 0);
+                    modelo.setValueAt(usuario.getNombre(), seleccion, 1);
+                    modelo.setValueAt(usuario.getApellido(), seleccion, 2);
+                    modelo.setValueAt(usuario.getCorreo(), seleccion, 3);
+                    modelo.setValueAt(usuario.getRol(), seleccion, 4);
+                    modelo.setValueAt(usuario.getEstado(), seleccion, 5);
+                    JOptionPane.showMessageDialog(nuevoUsuario,"Usuario modificado correctamente");
+                    nuevoUsuario.dispose();
+                } else {
+                    JOptionPane.showMessageDialog(nuevoUsuario,"El usuario no se pudo modificar","Error",JOptionPane.ERROR_MESSAGE);
+                }
+            });
+
+            // 6. Agregar el panel y mostrar la ventana
+            nuevoUsuario.add(panelModificar);
+            nuevoUsuario.setVisible(true);
+
+        } else {
+
+            JOptionPane.showMessageDialog(
+                null,
+                "Debe escoger una fila existente",
+                "Fila inválida",
+                JOptionPane.ERROR_MESSAGE
+            );
+        }
+    });
+
+
+
+    //Lógica para agregar usuarios
     btnAgregar.addActionListener(e -> {
         // Lógica para agregar un usuario
         JFrame nuevoUsuario = new JFrame("Agregar Usuario");

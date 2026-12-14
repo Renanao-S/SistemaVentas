@@ -29,7 +29,7 @@ public class registrarUsuario {
         }
     }
     public ArrayList<Usuario> listarUsuario(){
-        String sql = "SELECT * FROM usuarios";
+        String sql = "SELECT * FROM usuarios ORDER BY id_usuario DESC";
         ArrayList<Usuario> usuarios = new ArrayList<>();
         try(Connection conexion = ConexionBD.conectar();
             PreparedStatement statement = conexion.prepareStatement(sql);
@@ -84,8 +84,9 @@ public class registrarUsuario {
             return false;
         }
     }
-    public Usuario buscarUsuario(String codigo){
-        String sql = "SELECT * FROM usuarios WHERE rut = ? or nombre LIKE?";
+    public ArrayList<Usuario> buscarUsuario(String codigo){
+        ArrayList<Usuario> usuarios = new ArrayList<>();
+        String sql = "SELECT * FROM usuarios WHERE rut = ? or nombre LIKE ?";
         try(Connection conexion = ConexionBD.conectar();
             PreparedStatement sentencia = conexion.prepareStatement(sql)){
                 sentencia.setString(1, codigo);
@@ -102,11 +103,12 @@ public class registrarUsuario {
                         resultado.getString("rol"),
                         resultado.getString("estado")
                     );
-                    return usuario;
-                }                     
+                    usuarios.add(usuario);
+                } 
+                return usuarios;                 
             }catch(SQLException e){
                 System.out.println("Error al buscar el usuario " + e.getMessage());
             }
-            return null;
+            return usuarios;
     }
 }

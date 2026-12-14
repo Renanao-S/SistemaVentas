@@ -4,7 +4,9 @@ import java.awt.Color;
 import java.awt.Font;
 import modelo.Usuario;
 import controles.registrarUsuario;
+import controles.registrarProducto;
 import controles.Encriptar;
+import modelo.Producto;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -33,13 +35,15 @@ import javax.swing.SwingConstants;
 import java.awt.Component;
 import java.awt.Image;
 import java.io.File;
+import java.nio.file.Files;
 import java.util.ArrayList;
 
 public class VistaAdmin extends JFrame {
     private final Color CAFE = new Color(80, 64, 57);
     private final Color CREMA = new Color(245, 226, 191);
     private final Color TERRACOTA = new Color(174, 97, 87);
-    private DefaultTableModel modelo;
+    private DefaultTableModel modeloUsuario;
+    private DefaultTableModel modeloProducto;
     public VistaAdmin(){
         setTitle("Administrador");
         setSize(1200, 750);
@@ -62,19 +66,36 @@ public class VistaAdmin extends JFrame {
     }
     //instancia universal al CRUD de usuarios
     registrarUsuario registrarUsuario = new registrarUsuario();
+    //CRUD para productos
+    registrarProducto registrarProducto = new registrarProducto();
 
     public void cargarUsuarios(){
-        modelo.setRowCount(0);
+        modeloUsuario.setRowCount(0);
         registrarUsuario registrarUsuario= new registrarUsuario();
         ArrayList<Usuario> usuarios = registrarUsuario.listarUsuario();
         for(  Usuario usuario : usuarios){
-            modelo.addRow(new Object[]{
+            modeloUsuario.addRow(new Object[]{
                 usuario.getRut(),
                 usuario.getNombre(),
                 usuario.getApellido(),
                 usuario.getCorreo(),
                 usuario.getRol(),
                 usuario.getEstado()
+            });
+        }
+    }
+     public void cargarProductos(){
+        modeloProducto.setRowCount(0);
+        ArrayList<Producto> productos = registrarProducto.listarProducto();
+        for(  Producto producto : productos){
+            modeloProducto.addRow(new Object[]{
+                producto.getCodigo(),
+                producto.getNombre(),
+                producto.getDescripcion(),
+                producto.getStock(),
+                producto.getPrecio(),
+                producto.getCategoria(),
+                producto.getEstado()
             });
         }
 
@@ -96,10 +117,10 @@ public class VistaAdmin extends JFrame {
     // Columnas de la tabla
     String[] columnas = {"RUT", "Nombre", "Apellido", "Correo"," Rol", "Estado"};
 
-    modelo = new DefaultTableModel(columnas, 0);
+    modeloUsuario = new DefaultTableModel(columnas, 0);
 
     // Crear tabla
-    JTable tablaUsuario = new JTable(modelo);
+    JTable tablaUsuario = new JTable(modeloUsuario);
     tablaUsuario.setDefaultRenderer(Object.class, new DefaultTableCellRenderer(){{
         setHorizontalAlignment(SwingConstants.CENTER);
     }});
@@ -175,7 +196,7 @@ public class VistaAdmin extends JFrame {
                     String rutElegido = tablaUsuario.getValueAt(seleccion, 0).toString();
                     if(registrarUsuario.eliminarUsuario(rutElegido)){
                         JOptionPane.showMessageDialog(panelUsuarios, "Usuario eliminado con éxito","Éxito",JOptionPane.INFORMATION_MESSAGE);
-                        modelo.removeRow(seleccion);
+                        modeloUsuario.removeRow(seleccion);
                     }else{
                         JOptionPane.showMessageDialog(panelUsuarios, "El usuario no se ha podido eliminar");
                     }
@@ -186,24 +207,27 @@ public class VistaAdmin extends JFrame {
                 JOptionPane.showMessageDialog(panelUsuarios, "Debe seleccionar una fila existente","Error",JOptionPane.ERROR_MESSAGE);
         });
 
-    btnBuscar.addActionListener(e ->{
-        String busqueda = JOptionPane.showInputDialog("Buscar Usuario").trim();
-        if(busqueda != null && !busqueda.trim().isEmpty()){
-            Usuario usuario = registrarUsuario.buscarUsuario(busqueda);
-            if(usuario != null){
-                modelo.setRowCount(0);
-
-                modelo.addRow(new Object[]{
-                    usuario.getRut(),
-                    usuario.getNombre(),
-                    usuario.getApellido(),
-                    usuario.getCorreo(),
-                    usuario.getRol(),
-                    usuario.getEstado()
-                });
-            }else{
+    
+    btnBuscar.addActionListener(e -> {
+        String busqueda = JOptionPane.showInputDialog("Buscar Usuario");
+        if (busqueda != null && !busqueda.trim().isEmpty()) {
+            ArrayList<Usuario> usuarios =
+                    registrarUsuario.buscarUsuario(busqueda);
+            modeloUsuario.setRowCount(0);
+            if (!usuarios.isEmpty()) {
+                for (Usuario usuario : usuarios) {
+                    modeloUsuario.addRow(new Object[]{
+                        usuario.getRut(),
+                        usuario.getNombre(),
+                        usuario.getApellido(),
+                        usuario.getCorreo(),
+                        usuario.getRol(),
+                        usuario.getEstado()
+                    });
+                }
+            } else {
                 cargarUsuarios();
-                JOptionPane.showMessageDialog(panelUsuarios, "Usuario no encontrado");
+                JOptionPane.showMessageDialog(panelUsuarios,"Usuarios no encontrados");
             }
         }
     });
@@ -212,7 +236,7 @@ public class VistaAdmin extends JFrame {
     btnModificar.addActionListener(e -> {
         int seleccion = tablaUsuario.getSelectedRow();
         if (seleccion >= 0) {
-            String codigo_anterior = modelo.getValueAt(seleccion, 0).toString();
+            String codigo_anterior = modeloUsuario.getValueAt(seleccion, 0).toString();
 
             JFrame nuevoUsuario = new JFrame("Modificar Usuario");
             nuevoUsuario.setSize(400, 560);
@@ -310,13 +334,13 @@ public class VistaAdmin extends JFrame {
             btnGuardarModificar.setBounds(120, 460, 150, 40);
             panelModificar.add(btnGuardarModificar);
 
-            txtRut.setText(modelo.getValueAt(seleccion, 0).toString());
-            txtNombre.setText(modelo.getValueAt(seleccion, 1).toString());
-            txtApellido.setText(modelo.getValueAt(seleccion, 2).toString());
-            txtCorreo.setText(modelo.getValueAt(seleccion, 3).toString());
-            cmbRol.setSelectedItem(modelo.getValueAt(seleccion, 4));
+            txtRut.setText(modeloUsuario.getValueAt(seleccion, 0).toString());
+            txtNombre.setText(modeloUsuario.getValueAt(seleccion, 1).toString());
+            txtApellido.setText(modeloUsuario.getValueAt(seleccion, 2).toString());
+            txtCorreo.setText(modeloUsuario.getValueAt(seleccion, 3).toString());
+            cmbRol.setSelectedItem(modeloUsuario.getValueAt(seleccion, 4));
             isActivo.setSelected(
-                modelo.getValueAt(seleccion, 5).toString().equals("ACTIVO")
+                modeloUsuario.getValueAt(seleccion, 5).toString().equals("ACTIVO")
             );
             btnGuardarModificar.addActionListener(ex -> {
                 String estado;
@@ -336,12 +360,12 @@ public class VistaAdmin extends JFrame {
                 );
                 if (registrarUsuario.modificarUsuario(codigo_anterior, usuario)) {
                     // Actualizar la tabla
-                    modelo.setValueAt(usuario.getRut(), seleccion, 0);
-                    modelo.setValueAt(usuario.getNombre(), seleccion, 1);
-                    modelo.setValueAt(usuario.getApellido(), seleccion, 2);
-                    modelo.setValueAt(usuario.getCorreo(), seleccion, 3);
-                    modelo.setValueAt(usuario.getRol(), seleccion, 4);
-                    modelo.setValueAt(usuario.getEstado(), seleccion, 5);
+                    modeloUsuario.setValueAt(usuario.getRut(), seleccion, 0);
+                    modeloUsuario.setValueAt(usuario.getNombre(), seleccion, 1);
+                    modeloUsuario.setValueAt(usuario.getApellido(), seleccion, 2);
+                    modeloUsuario.setValueAt(usuario.getCorreo(), seleccion, 3);
+                    modeloUsuario.setValueAt(usuario.getRol(), seleccion, 4);
+                    modeloUsuario.setValueAt(usuario.getEstado(), seleccion, 5);
                     JOptionPane.showMessageDialog(nuevoUsuario,"Usuario modificado correctamente");
                     nuevoUsuario.dispose();
                 } else {
@@ -353,16 +377,16 @@ public class VistaAdmin extends JFrame {
             nuevoUsuario.add(panelModificar);
             nuevoUsuario.setVisible(true);
 
-        } else {
+                } else {
 
-            JOptionPane.showMessageDialog(
-                null,
-                "Debe escoger una fila existente",
-                "Fila inválida",
-                JOptionPane.ERROR_MESSAGE
-            );
-        }
-    });
+                    JOptionPane.showMessageDialog(
+                        null,
+                        "Debe escoger una fila existente",
+                        "Fila inválida",
+                        JOptionPane.ERROR_MESSAGE
+                    );
+                }
+            });
 
 
 
@@ -469,9 +493,7 @@ public class VistaAdmin extends JFrame {
             if(txtRut.getText().isEmpty() || txtNombre.getText().isEmpty() || txtApellido.getText().isEmpty() || txtCorreo.getText().isEmpty() || cmbRol.getSelectedIndex() == 0){
                 JOptionPane.showMessageDialog(nuevoUsuario, "Por favor complete todos los campos.", "Error", JOptionPane.ERROR_MESSAGE);
             }else{
-                int largo = txtRut.getText().length();
-                if(largo == 10){
-                    String contraseñaHash = Encriptar.encriptarContraseña(
+                String contraseñaHash = Encriptar.encriptarContraseña(
                 txtContraseña.getText()
 );
                 //Lógica para añadir usuarios a la base de datos
@@ -484,24 +506,23 @@ public class VistaAdmin extends JFrame {
                     cmbRol.getSelectedItem().toString().toUpperCase(),
                     "ACTIVO" // estado por defecto
                 );  
-                registrarUsuario control = new registrarUsuario();
-                boolean exito = control.guardarUsuario(usuario);
+                boolean exito = registrarUsuario.guardarUsuario(usuario);
                 if(exito){
                     JOptionPane.showMessageDialog(nuevoUsuario,"Usuario aregado correctamente");
-                    modelo.addRow(new Object[]{
+                    modeloUsuario.addRow(new Object[]{
                     usuario.getRut(),
                     usuario.getNombre(),
                     usuario.getApellido(),
                     usuario.getCorreo(),
                     usuario.getRol(),
                     usuario.getEstado()});
+                    cargarUsuarios();
+                    nuevoUsuario.dispose();
                 }else{
                     JOptionPane.showMessageDialog(nuevoUsuario, "Error al agregar usuario","Error",JOptionPane.ERROR_MESSAGE);
                 }        
                 nuevoUsuario.dispose();
-                }
             }
-            JOptionPane.showMessageDialog(panelAgregar, "El formato del rut debe ser de 9 u 10 caracteres","Formato inválido",JOptionPane.ERROR_MESSAGE);
         });
 
         nuevoUsuario.add(panelAgregar);
@@ -529,18 +550,12 @@ public class VistaAdmin extends JFrame {
             panelProductos.add(titulo, BorderLayout.NORTH);
 
             // Columnas de la tabla
-            String[] columnas = {"ID", "Nombre","Stock","Precio","Categoría"};
+            String[] columnas = {"Código", "Nombre","Descripción","Stock","Precio","Categoría","Estado"};
 
-            DefaultTableModel modelo = new DefaultTableModel(columnas, 0);
-
-            // Datos de prueba para visualizar la tabla
-            modelo.addRow(new Object[]{"1", "Producto 1", "10", "$10.00", "Liquídos"});
-            modelo.addRow(new Object[]{"2", "Producto 2", "20", "$20.00", "Postres"});
-            modelo.addRow(new Object[]{"3", "Producto 3", "10", "$30.00", "Postres"});
-            modelo.addRow(new Object[]{"4", "Producto 4", "40", "$40.00", "Postres"});
+            modeloProducto = new DefaultTableModel(columnas, 0);
 
             // Crear tabla
-            JTable tablaProducto = new JTable(modelo);
+            JTable tablaProducto = new JTable(modeloProducto);
             tablaProducto.setDefaultRenderer(Object.class, new DefaultTableCellRenderer(){{
                 setHorizontalAlignment(SwingConstants.CENTER);
             }});
@@ -571,6 +586,8 @@ public class VistaAdmin extends JFrame {
             contenedorTabla.setBackground(CREMA);
             contenedorTabla.add(scrollTabla);
 
+            cargarProductos();
+
             // Panel de botones
             JPanel panelBotones = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 15));
             panelBotones.setBackground(CREMA);
@@ -578,9 +595,10 @@ public class VistaAdmin extends JFrame {
             JButton btnAgregar = new JButton("Agregar");
             JButton btnEliminar = new JButton("Eliminar");
             JButton btnModificar = new JButton("Modificar");
+            JButton btnBuscar = new JButton("Buscar");
 
             // Estilo de botones
-            JButton[] botones = {btnAgregar, btnEliminar, btnModificar};
+            JButton[] botones = {btnAgregar, btnEliminar, btnModificar, btnBuscar};
 
             for (JButton boton : botones) {
                 boton.setBackground(TERRACOTA);
@@ -603,243 +621,567 @@ public class VistaAdmin extends JFrame {
             panelCentral.add(panelBotones);
 
             panelProductos.add(panelCentral, BorderLayout.CENTER);
+            //Eliminar producto
+            btnEliminar.addActionListener(ex ->{
+            int seleccion = tablaProducto.getSelectedRow();
+            if(seleccion >= 0){
+                int respuesta = JOptionPane.showConfirmDialog(panelProductos, "¿Desea eliminar el producto?","Eliminar",JOptionPane.YES_NO_OPTION);
+                if(respuesta == 0){
+                    String codigoProducto = tablaProducto.getValueAt(seleccion, 0).toString();
+                    if(registrarProducto.eliminarProducto(codigoProducto)){
+                        JOptionPane.showMessageDialog(panelProductos, "Producto eliminado con éxito","Éxito",JOptionPane.INFORMATION_MESSAGE);
+                        modeloProducto.removeRow(seleccion);
+                    }else{
+                        JOptionPane.showMessageDialog(panelProductos, "El producto no se ha podido eliminar");
+                    }
+                }else{
+                    JOptionPane.showMessageDialog(panelProductos, "El producto no se ha podido eliminar");
+                }
+            }else
+                JOptionPane.showMessageDialog(panelProductos, "Debe seleccionar una fila existente","Error",JOptionPane.ERROR_MESSAGE);
+            });
+            //Botón para buscar según nombre o categoría
+            btnBuscar.addActionListener(e ->{
+                String busqueda = JOptionPane.showInputDialog("Buscar Producto").trim();
+                if(busqueda != null && !busqueda.trim().isEmpty()){
+                    ArrayList<Producto> productos = registrarProducto.buscarProducto(busqueda);
+                    modeloProducto.setRowCount(0);
+                    for(Producto producto : productos){
+                        if(!productos.isEmpty()){
+                        modeloProducto.addRow(new Object[]{
+                            producto.getCodigo(),
+                            producto.getNombre(),
+                            producto.getDescripcion(),
+                            producto.getStock(),
+                            producto.getPrecio(),
+                            producto.getCategoria(),
+                            producto.getEstado()
+                        });
+                    }else{
+                        cargarUsuarios();
+                        JOptionPane.showMessageDialog(panelProductos, "Productos no encontrado");
+                    }
+                }
+                    }
+                });
+            //Botoón para modificar los datos del producto
+            btnModificar.addActionListener(e ->{
+                int seleccion = tablaProducto.getSelectedRow();
+                if (seleccion >= 0) {
+                String codigo = modeloProducto.getValueAt(seleccion, 0).toString();
+                JFrame nuevoProducto = new JFrame("Modificar Producto");
+                nuevoProducto.setSize(400, 850);
+                nuevoProducto.setLocationRelativeTo(null);
+                nuevoProducto.setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+                nuevoProducto.setResizable(false);
+
+                JPanel panelAgregar = new JPanel();
+                panelAgregar.setLayout(null);
+                panelAgregar.setBackground(CREMA);
+
+                // Título
+                JLabel lblTitulo = new JLabel("Agregar Producto");
+                lblTitulo.setFont(new Font("Serif", Font.BOLD, 24));
+                lblTitulo.setForeground(CAFE);
+                lblTitulo.setBounds(100, 20, 300, 30);
+                panelAgregar.add(lblTitulo);
+
+                // Código
+                JLabel lblCodigo = new JLabel("Código:");
+                lblCodigo.setFont(new Font("Arial", Font.BOLD, 14));
+                lblCodigo.setBounds(70, 70, 100, 30);
+                lblCodigo.setForeground(TERRACOTA);
+                panelAgregar.add(lblCodigo);
+                JTextField txtCodigo = new JTextField();
+                txtCodigo.setFont(new Font("Arial", Font.PLAIN, 14));
+                txtCodigo.setForeground(CAFE);
+                txtCodigo.setBorder(BorderFactory.createLineBorder(CAFE, 1));
+                txtCodigo.setBounds(70, 100, 250, 30);
+                panelAgregar.add(txtCodigo);
+
+                // Nombre
+                JLabel lblNombre = new JLabel("Nombre:");
+                lblNombre.setFont(new Font("Arial", Font.BOLD, 14));
+                lblNombre.setBounds(70, 140, 100, 30);
+                lblNombre.setForeground(TERRACOTA);
+                panelAgregar.add(lblNombre);
+                JTextField txtNombre = new JTextField();
+                txtNombre.setFont(new Font("Arial", Font.PLAIN, 14));
+                txtNombre.setForeground(CAFE);
+                txtNombre.setBorder(BorderFactory.createLineBorder(CAFE, 1));
+                txtNombre.setBounds(70, 170, 250, 30);
+                panelAgregar.add(txtNombre);
+
+                JLabel lblDescripcion = new JLabel("Descripción:");
+                lblDescripcion.setFont(new Font("Arial",Font.BOLD,14));
+                lblDescripcion.setBounds(70,210,100,30);
+                lblDescripcion.setForeground(TERRACOTA);
+                panelAgregar.add(lblDescripcion);
+                JTextField txtDescripcion = new JTextField(3);
+                txtDescripcion.setFont(new Font("Arial", Font.PLAIN, 14));
+                txtDescripcion.setForeground(CAFE);
+                txtDescripcion.setBorder(BorderFactory.createLineBorder(CAFE, 1));
+                txtDescripcion.setBounds(70, 240, 250, 30);
+                panelAgregar.add(txtDescripcion);
+
+                // Stock
+                JLabel lblStock = new JLabel("Stock:");
+                lblStock.setFont(new Font("Arial", Font.BOLD, 14));
+                lblStock.setBounds(70, 280, 100, 30);
+                lblStock.setForeground(TERRACOTA);
+                panelAgregar.add(lblStock);
+
+                JTextField txtStock = new JTextField();
+                txtStock.setFont(new Font("Arial", Font.PLAIN, 14));
+                txtStock.setForeground(CAFE);
+                txtStock.setBorder(BorderFactory.createLineBorder(CAFE, 1));
+                txtStock.setBounds(70, 310, 250, 30);
+                panelAgregar.add(txtStock);
+
+                // Categoría
+                JLabel lblCategoria = new JLabel("Categoría:");
+                lblCategoria.setFont(new Font("Arial", Font.BOLD, 14));
+                lblCategoria.setBounds(70, 340, 100, 30);
+                lblCategoria.setForeground(TERRACOTA);
+                panelAgregar.add(lblCategoria);
+
+                String[] categorias = {
+                    "Seleccionar categoría",
+                    "Cafés",
+                    "Postres",
+                    "Bebidas",
+                    "Salados",
+                    "Otros"
+                };
+
+                JComboBox<String> cmbCategoria = new JComboBox<>(categorias);
+                cmbCategoria.setFont(new Font("Arial", Font.PLAIN, 14));
+                cmbCategoria.setForeground(CAFE);
+                cmbCategoria.setBorder(BorderFactory.createLineBorder(CAFE, 1));
+                cmbCategoria.setBounds(70, 370, 250, 30);
+                panelAgregar.add(cmbCategoria);
+
+                // Precio
+                JLabel lblPrecio = new JLabel("Precio:");
+                lblPrecio.setFont(new Font("Arial", Font.BOLD, 14));
+                lblPrecio.setBounds(70, 410, 100, 30);
+                lblPrecio.setForeground(TERRACOTA);
+                panelAgregar.add(lblPrecio);
+
+                JTextField txtPrecio = new JTextField();
+                txtPrecio.setFont(new Font("Arial", Font.PLAIN, 14));
+                txtPrecio.setForeground(CAFE);
+                txtPrecio.setBorder(BorderFactory.createLineBorder(CAFE, 1));
+                txtPrecio.setBounds(70, 440, 250, 30);
+                panelAgregar.add(txtPrecio);
+
+                // Imagen
+
+                JButton btnImagen = new JButton("Seleccionar Imagen");
+                btnImagen.setBackground(TERRACOTA);
+                btnImagen.setForeground(Color.WHITE);
+                btnImagen.setFont(new Font("Arial", Font.BOLD, 14));
+                btnImagen.setBorder(null);
+                btnImagen.setBounds(70, 490, 250, 30);
+                panelAgregar.add(btnImagen);
+
+                // Espacio para mostrar la imagen
+                JLabel lblVistaPrevia = new JLabel("Sin imagen");
+                lblVistaPrevia.setHorizontalAlignment(SwingConstants.CENTER);
+                lblVistaPrevia.setVerticalAlignment(SwingConstants.CENTER);
+                lblVistaPrevia.setForeground(CAFE);
+                lblVistaPrevia.setBorder(
+                    BorderFactory.createLineBorder(CAFE, 1)
+                );
+                lblVistaPrevia.setBounds(120, 530, 150, 150);
+                panelAgregar.add(lblVistaPrevia);
+
+                JCheckBox isActivo = new JCheckBox("Activo");
+                isActivo.setForeground(TERRACOTA);
+                isActivo.setBounds(70,690,250,30);
+                isActivo.setFont(new Font("Arial", Font.BOLD, 14));
+                isActivo.setBackground(CREMA);
+                panelAgregar.add(isActivo);
+
+                // Guardar
+                JButton btnGuardar = new JButton("Guardar");
+                btnGuardar.setBackground(CAFE);
+                btnGuardar.setForeground(Color.WHITE);
+                btnGuardar.setFont(new Font("Arial", Font.BOLD, 14));
+                btnGuardar.setBorder(null);
+                btnGuardar.setBounds(120, 730, 150, 40);
+                panelAgregar.add(btnGuardar);
+                byte[][] imagenSeleccionada = {null};
+                // Recuperar imagenes
+                byte[] imagenActual = registrarProducto.obtenerImagen(codigo);
+                
+                nuevoProducto.add(panelAgregar);
+                nuevoProducto.setVisible(true);
+                // Seleccionar y mostrar imagen
+                btnImagen.addActionListener(ex -> {
+
+                    JFileChooser selector = new JFileChooser();
+
+                    selector.setFileFilter(
+                        new javax.swing.filechooser.FileNameExtensionFilter(
+                            "Archivos de imagen",
+                            "jpg", "jpeg", "png"
+                        )
+                    );
+                    int resultado = selector.showOpenDialog(nuevoProducto);
+                    if (resultado == JFileChooser.APPROVE_OPTION) {
+                    File imagen = selector.getSelectedFile();
+
+                    try {
+                        imagenSeleccionada[0] = Files.readAllBytes(imagen.toPath());
+
+                        ImageIcon icono = new ImageIcon(imagen.getAbsolutePath());
+
+                        Image imagenEscalada = icono.getImage().getScaledInstance(
+                            lblVistaPrevia.getWidth(),
+                            lblVistaPrevia.getHeight(),
+                            Image.SCALE_SMOOTH
+                        );
+
+                        lblVistaPrevia.setText("");
+                        lblVistaPrevia.setIcon(new ImageIcon(imagenEscalada));
+
+                    } catch (Exception error) {
+                        JOptionPane.showMessageDialog(
+                            nuevoProducto,
+                            "No se pudo cargar la imagen."
+                        );
+                    }
+                }
+                });
+                txtCodigo.setText(modeloProducto.getValueAt(seleccion, 0).toString());
+                txtNombre.setText(modeloProducto.getValueAt(seleccion, 1).toString());
+                txtDescripcion.setText(modeloProducto.getValueAt(seleccion, 2).toString());
+                txtStock.setText(modeloProducto.getValueAt(seleccion, 3).toString());
+                txtPrecio.setText(modeloProducto.getValueAt(seleccion, 4).toString());
+                cmbCategoria.setSelectedItem(modeloProducto.getValueAt(seleccion, 5));
+                imagenSeleccionada[0] = imagenActual;
+                if (imagenActual != null) {
+                    ImageIcon icono = new ImageIcon(imagenActual);
+
+                    Image imagenEscalada = icono.getImage().getScaledInstance(
+                        150,
+                        150,
+                        Image.SCALE_SMOOTH
+                    );
+
+                    lblVistaPrevia.setText("");
+                    lblVistaPrevia.setIcon(new ImageIcon(imagenEscalada));
+                }
+                isActivo.setSelected(modeloProducto.getValueAt(seleccion, 6).toString().equals("ACTIVO"));
+                //Guardar la modificacion del producto
+                btnGuardar.addActionListener(ex -> {
+                    String estado;
+                    if (isActivo.isSelected()) {
+                        estado = "ACTIVO";
+                    } else {
+                        estado = "INACTIVO";
+                    }
+                    int stock = Integer.parseInt(txtStock.getText());
+                    Double precio = Double.parseDouble(txtPrecio.getText());
+                    Producto producto = new Producto(
+                        txtCodigo.getText(),
+                        txtNombre.getText(),
+                        txtDescripcion.getText(),
+                        precio,
+                        stock,
+                        cmbCategoria.getSelectedItem().toString(),
+                        imagenSeleccionada[0],
+                        estado
+
+                    );
+                    if (registrarProducto.modificarProducto(codigo, producto)) {
+                        // Actualizar la tabla
+                        modeloProducto.setValueAt(producto.getCodigo(),seleccion,0);
+                        modeloProducto.setValueAt(producto.getNombre(),seleccion,1);
+                        modeloProducto.setValueAt(producto.getDescripcion(),seleccion,2);
+                        modeloProducto.setValueAt(producto.getPrecio(), seleccion, 4);
+                        modeloProducto.setValueAt(producto.getStock(),seleccion,3);
+                        modeloProducto.setValueAt(producto.getCategoria(), seleccion, 5);
+                        modeloProducto.setValueAt(producto.getEstado(), seleccion, 6);
+                        JOptionPane.showMessageDialog(nuevoProducto,"Producto modificado correctamente");
+                        nuevoProducto.dispose();
+                    } else {
+                        JOptionPane.showMessageDialog(nuevoProducto,"El producto no se pudo modificar","Error",JOptionPane.ERROR_MESSAGE);
+                    }
+                });
+
+            // 6. Agregar el panel y mostrar la ventana
+            nuevoProducto.add(panelAgregar);
+            nuevoProducto.setVisible(true);
+                } else {
+                     JOptionPane.showMessageDialog(
+                        null,
+                        "Debe escoger una fila existente",
+                        "Fila inválida",
+                        JOptionPane.ERROR_MESSAGE
+                    );
+                }
+            });
 
             //Lógica para agregar, eliminar y modificar productos se implementará aquí
             btnAgregar.addActionListener(e -> {
+                 // Ventana para agregar producto
+                JFrame nuevoProducto = new JFrame("Agregar Producto");
+                nuevoProducto.setSize(400, 800);
+                nuevoProducto.setLocationRelativeTo(null);
+                nuevoProducto.setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+                nuevoProducto.setResizable(false);
 
-    // Ventana para agregar producto
-    JFrame nuevoProducto = new JFrame("Agregar Producto");
-    nuevoProducto.setSize(400, 750);
-    nuevoProducto.setLocationRelativeTo(null);
-    nuevoProducto.setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-    nuevoProducto.setResizable(false);
+                JPanel panelAgregar = new JPanel();
+                panelAgregar.setLayout(null);
+                panelAgregar.setBackground(CREMA);
 
-    JPanel panelAgregar = new JPanel();
-    panelAgregar.setLayout(null);
-    panelAgregar.setBackground(CREMA);
+                // Título
+                JLabel lblTitulo = new JLabel("Agregar Producto");
+                lblTitulo.setFont(new Font("Serif", Font.BOLD, 24));
+                lblTitulo.setForeground(CAFE);
+                lblTitulo.setBounds(100, 20, 300, 30);
+                panelAgregar.add(lblTitulo);
 
-    // Título
-    JLabel lblTitulo = new JLabel("Agregar Producto");
-    lblTitulo.setFont(new Font("Serif", Font.BOLD, 24));
-    lblTitulo.setForeground(CAFE);
-    lblTitulo.setBounds(100, 20, 300, 30);
-    panelAgregar.add(lblTitulo);
+                // Código
+                JLabel lblCodigo = new JLabel("Código:");
+                lblCodigo.setFont(new Font("Arial", Font.BOLD, 14));
+                lblCodigo.setBounds(70, 70, 100, 30);
+                lblCodigo.setForeground(TERRACOTA);
+                panelAgregar.add(lblCodigo);
+                JTextField txtCodigo = new JTextField();
+                txtCodigo.setFont(new Font("Arial", Font.PLAIN, 14));
+                txtCodigo.setForeground(CAFE);
+                txtCodigo.setBorder(BorderFactory.createLineBorder(CAFE, 1));
+                txtCodigo.setBounds(70, 100, 250, 30);
+                panelAgregar.add(txtCodigo);
 
-    // Código
-    JLabel lblCodigo = new JLabel("Código:");
-    lblCodigo.setFont(new Font("Arial", Font.BOLD, 14));
-    lblCodigo.setBounds(70, 70, 100, 30);
-    lblCodigo.setForeground(TERRACOTA);
-    panelAgregar.add(lblCodigo);
+                // Nombre
+                JLabel lblNombre = new JLabel("Nombre:");
+                lblNombre.setFont(new Font("Arial", Font.BOLD, 14));
+                lblNombre.setBounds(70, 140, 100, 30);
+                lblNombre.setForeground(TERRACOTA);
+                panelAgregar.add(lblNombre);
+                JTextField txtNombre = new JTextField();
+                txtNombre.setFont(new Font("Arial", Font.PLAIN, 14));
+                txtNombre.setForeground(CAFE);
+                txtNombre.setBorder(BorderFactory.createLineBorder(CAFE, 1));
+                txtNombre.setBounds(70, 170, 250, 30);
+                panelAgregar.add(txtNombre);
 
-    JTextField txtCodigo = new JTextField();
-    txtCodigo.setFont(new Font("Arial", Font.PLAIN, 14));
-    txtCodigo.setForeground(CAFE);
-    txtCodigo.setBorder(BorderFactory.createLineBorder(CAFE, 1));
-    txtCodigo.setBounds(70, 100, 250, 30);
-    panelAgregar.add(txtCodigo);
+                JLabel lblDescripcion = new JLabel("Descripción:");
+                lblDescripcion.setFont(new Font("Arial",Font.BOLD,14));
+                lblDescripcion.setBounds(70,210,100,30);
+                lblDescripcion.setForeground(TERRACOTA);
+                panelAgregar.add(lblDescripcion);
+                JTextField txtDescripcion = new JTextField(3);
+                txtDescripcion.setFont(new Font("Arial", Font.PLAIN, 14));
+                txtDescripcion.setForeground(CAFE);
+                txtDescripcion.setBorder(BorderFactory.createLineBorder(CAFE, 1));
+                txtDescripcion.setBounds(70, 240, 250, 30);
+                panelAgregar.add(txtDescripcion);
 
-    // Nombre
-    JLabel lblNombre = new JLabel("Nombre:");
-    lblNombre.setFont(new Font("Arial", Font.BOLD, 14));
-    lblNombre.setBounds(70, 140, 100, 30);
-    lblNombre.setForeground(TERRACOTA);
-    panelAgregar.add(lblNombre);
+                // Stock
+                JLabel lblStock = new JLabel("Stock:");
+                lblStock.setFont(new Font("Arial", Font.BOLD, 14));
+                lblStock.setBounds(70, 280, 100, 30);
+                lblStock.setForeground(TERRACOTA);
+                panelAgregar.add(lblStock);
 
-    JTextField txtNombre = new JTextField();
-    txtNombre.setFont(new Font("Arial", Font.PLAIN, 14));
-    txtNombre.setForeground(CAFE);
-    txtNombre.setBorder(BorderFactory.createLineBorder(CAFE, 1));
-    txtNombre.setBounds(70, 170, 250, 30);
-    panelAgregar.add(txtNombre);
+                JTextField txtStock = new JTextField();
+                txtStock.setFont(new Font("Arial", Font.PLAIN, 14));
+                txtStock.setForeground(CAFE);
+                txtStock.setBorder(BorderFactory.createLineBorder(CAFE, 1));
+                txtStock.setBounds(70, 310, 250, 30);
+                panelAgregar.add(txtStock);
 
-    // Stock
-    JLabel lblStock = new JLabel("Stock:");
-    lblStock.setFont(new Font("Arial", Font.BOLD, 14));
-    lblStock.setBounds(70, 210, 100, 30);
-    lblStock.setForeground(TERRACOTA);
-    panelAgregar.add(lblStock);
+                // Categoría
+                JLabel lblCategoria = new JLabel("Categoría:");
+                lblCategoria.setFont(new Font("Arial", Font.BOLD, 14));
+                lblCategoria.setBounds(70, 340, 100, 30);
+                lblCategoria.setForeground(TERRACOTA);
+                panelAgregar.add(lblCategoria);
 
-    JTextField txtStock = new JTextField();
-    txtStock.setFont(new Font("Arial", Font.PLAIN, 14));
-    txtStock.setForeground(CAFE);
-    txtStock.setBorder(BorderFactory.createLineBorder(CAFE, 1));
-    txtStock.setBounds(70, 240, 250, 30);
-    panelAgregar.add(txtStock);
+                String[] categorias = {
+                    "Seleccionar categoría",
+                    "Cafés",
+                    "Postres",
+                    "Bebidas",
+                    "Salados",
+                    "Otros"
+                };
 
-    // Categoría
-    JLabel lblCategoria = new JLabel("Categoría:");
-    lblCategoria.setFont(new Font("Arial", Font.BOLD, 14));
-    lblCategoria.setBounds(70, 280, 100, 30);
-    lblCategoria.setForeground(TERRACOTA);
-    panelAgregar.add(lblCategoria);
+                JComboBox<String> cmbCategoria = new JComboBox<>(categorias);
+                cmbCategoria.setFont(new Font("Arial", Font.PLAIN, 14));
+                cmbCategoria.setForeground(CAFE);
+                cmbCategoria.setBorder(BorderFactory.createLineBorder(CAFE, 1));
+                cmbCategoria.setBounds(70, 370, 250, 30);
+                panelAgregar.add(cmbCategoria);
 
-    String[] categorias = {
-        "Seleccionar categoría",
-        "Postres",
-        "Líquidos",
-        "Otros"
-    };
+                // Precio
+                JLabel lblPrecio = new JLabel("Precio:");
+                lblPrecio.setFont(new Font("Arial", Font.BOLD, 14));
+                lblPrecio.setBounds(70, 410, 100, 30);
+                lblPrecio.setForeground(TERRACOTA);
+                panelAgregar.add(lblPrecio);
 
-    JComboBox<String> cmbCategoria = new JComboBox<>(categorias);
-    cmbCategoria.setFont(new Font("Arial", Font.PLAIN, 14));
-    cmbCategoria.setForeground(CAFE);
-    cmbCategoria.setBorder(BorderFactory.createLineBorder(CAFE, 1));
-    cmbCategoria.setBounds(70, 310, 250, 30);
-    panelAgregar.add(cmbCategoria);
+                JTextField txtPrecio = new JTextField();
+                txtPrecio.setFont(new Font("Arial", Font.PLAIN, 14));
+                txtPrecio.setForeground(CAFE);
+                txtPrecio.setBorder(BorderFactory.createLineBorder(CAFE, 1));
+                txtPrecio.setBounds(70, 440, 250, 30);
+                panelAgregar.add(txtPrecio);
 
-    // Precio
-    JLabel lblPrecio = new JLabel("Precio:");
-    lblPrecio.setFont(new Font("Arial", Font.BOLD, 14));
-    lblPrecio.setBounds(70, 350, 100, 30);
-    lblPrecio.setForeground(TERRACOTA);
-    panelAgregar.add(lblPrecio);
+                // Imagen
 
-    JTextField txtPrecio = new JTextField();
-    txtPrecio.setFont(new Font("Arial", Font.PLAIN, 14));
-    txtPrecio.setForeground(CAFE);
-    txtPrecio.setBorder(BorderFactory.createLineBorder(CAFE, 1));
-    txtPrecio.setBounds(70, 380, 250, 30);
-    panelAgregar.add(txtPrecio);
+                JButton btnImagen = new JButton("Seleccionar Imagen");
+                btnImagen.setBackground(TERRACOTA);
+                btnImagen.setForeground(Color.WHITE);
+                btnImagen.setFont(new Font("Arial", Font.BOLD, 14));
+                btnImagen.setBorder(null);
+                btnImagen.setBounds(70, 490, 250, 30);
+                panelAgregar.add(btnImagen);
 
-    // Imagen
-    JLabel lblImagen = new JLabel("Imagen:");
-    lblImagen.setFont(new Font("Arial", Font.BOLD, 14));
-    lblImagen.setBounds(70, 420, 100, 30);
-    lblImagen.setForeground(TERRACOTA);
-    panelAgregar.add(lblImagen);
-
-    JButton btnImagen = new JButton("Seleccionar Imagen");
-    btnImagen.setBackground(TERRACOTA);
-    btnImagen.setForeground(Color.WHITE);
-    btnImagen.setFont(new Font("Arial", Font.BOLD, 14));
-    btnImagen.setBorder(null);
-    btnImagen.setBounds(70, 450, 250, 30);
-    panelAgregar.add(btnImagen);
-
-    // Espacio para mostrar la imagen
-    JLabel lblVistaPrevia = new JLabel("Sin imagen");
-    lblVistaPrevia.setHorizontalAlignment(SwingConstants.CENTER);
-    lblVistaPrevia.setVerticalAlignment(SwingConstants.CENTER);
-    lblVistaPrevia.setForeground(CAFE);
-    lblVistaPrevia.setBorder(
-        BorderFactory.createLineBorder(CAFE, 1)
-    );
-    lblVistaPrevia.setBounds(120, 490, 150, 150);
-    panelAgregar.add(lblVistaPrevia);
-
-    // Guardar
-    JButton btnGuardar = new JButton("Guardar");
-    btnGuardar.setBackground(TERRACOTA);
-    btnGuardar.setForeground(Color.WHITE);
-    btnGuardar.setFont(new Font("Arial", Font.BOLD, 14));
-    btnGuardar.setBorder(null);
-    btnGuardar.setBounds(120, 650, 150, 40);
-    panelAgregar.add(btnGuardar);
-
-    // Seleccionar y mostrar imagen
-    btnImagen.addActionListener(ex -> {
-
-        JFileChooser selector = new JFileChooser();
-
-        selector.setFileFilter(
-            new javax.swing.filechooser.FileNameExtensionFilter(
-                "Archivos de imagen",
-                "jpg", "jpeg", "png"
-            )
-        );
-        int resultado = selector.showOpenDialog(nuevoProducto);
-        if (resultado == JFileChooser.APPROVE_OPTION) {
-            File imagen = selector.getSelectedFile();
-            try {
-                ImageIcon icono = new ImageIcon(
-                    imagen.getAbsolutePath()
+                // Espacio para mostrar la imagen
+                JLabel lblVistaPrevia = new JLabel("Sin imagen");
+                lblVistaPrevia.setHorizontalAlignment(SwingConstants.CENTER);
+                lblVistaPrevia.setVerticalAlignment(SwingConstants.CENTER);
+                lblVistaPrevia.setForeground(CAFE);
+                lblVistaPrevia.setBorder(
+                    BorderFactory.createLineBorder(CAFE, 1)
                 );
-                Image imagenEscalada = icono.getImage().getScaledInstance(
-                    lblVistaPrevia.getWidth(),
-                    lblVistaPrevia.getHeight(),
-                    Image.SCALE_SMOOTH
-                );
-                lblVistaPrevia.setText("");
-                lblVistaPrevia.setIcon(
-                    new ImageIcon(imagenEscalada)
-                );
-            } catch (Exception error) {
-                JOptionPane.showMessageDialog(
-                    nuevoProducto,
-                    "No se pudo cargar la imagen."
-                );
-            }
-        }
-    });
+                lblVistaPrevia.setBounds(120, 530, 150, 150);
+                panelAgregar.add(lblVistaPrevia);
 
-    // Guardar producto
-    btnGuardar.addActionListener(ex -> {
+                // Guardar
+                JButton btnGuardar = new JButton("Guardar");
+                btnGuardar.setBackground(CAFE);
+                btnGuardar.setForeground(Color.WHITE);
+                btnGuardar.setFont(new Font("Arial", Font.BOLD, 14));
+                btnGuardar.setBorder(null);
+                btnGuardar.setBounds(120, 690, 150, 40);
+                panelAgregar.add(btnGuardar);
+                byte[][] imagenSeleccionada = {null};
 
-        if (txtCodigo.getText().isEmpty()
-            || txtNombre.getText().isEmpty()
-            || txtStock.getText().isEmpty()
-            || txtPrecio.getText().isEmpty()
-            || cmbCategoria.getSelectedIndex() == 0) {
-            JOptionPane.showMessageDialog(
-                nuevoProducto,
-                "Por favor complete todos los campos.",
-                "Error",
-                JOptionPane.ERROR_MESSAGE
-            );
-        } else {
-            try {
-                Double precio = Double.parseDouble(txtPrecio.getText());
-                int stock = Integer.parseInt(txtStock.getText());
+                // Seleccionar y mostrar imagen
+                btnImagen.addActionListener(ex -> {
 
-                if (precio < 0) {
+                    JFileChooser selector = new JFileChooser();
 
-                    JOptionPane.showMessageDialog(
-                        nuevoProducto,
-                        "El precio no puede ser negativo.",
-                        "Error",
-                        JOptionPane.ERROR_MESSAGE
+                    selector.setFileFilter(
+                        new javax.swing.filechooser.FileNameExtensionFilter(
+                            "Archivos de imagen",
+                            "jpg", "jpeg", "png"
+                        )
                     );
-                    return;
+                    int resultado = selector.showOpenDialog(nuevoProducto);
+                    if (resultado == JFileChooser.APPROVE_OPTION) {
+                    File imagen = selector.getSelectedFile();
+
+                    try {
+                        imagenSeleccionada[0] = Files.readAllBytes(imagen.toPath());
+
+                        ImageIcon icono = new ImageIcon(imagen.getAbsolutePath());
+
+                        Image imagenEscalada = icono.getImage().getScaledInstance(
+                            lblVistaPrevia.getWidth(),
+                            lblVistaPrevia.getHeight(),
+                            Image.SCALE_SMOOTH
+                        );
+
+                        lblVistaPrevia.setText("");
+                        lblVistaPrevia.setIcon(new ImageIcon(imagenEscalada));
+
+                    } catch (Exception error) {
+                        JOptionPane.showMessageDialog(
+                            nuevoProducto,
+                            "No se pudo cargar la imagen."
+                        );
+                    }
                 }
-                if (stock < 0) {
-                    JOptionPane.showMessageDialog(
-                        nuevoProducto,
-                        "El stock no puede ser negativo.",
-                        "Error",
-                        JOptionPane.ERROR_MESSAGE
-                    );
-                    return;
-                }
-                modelo.addRow(new Object[]{
-                    txtCodigo.getText(),
-                    txtNombre.getText(),
-                    stock,
-                    precio,
-                    cmbCategoria.getSelectedItem().toString()
                 });
-                JOptionPane.showMessageDialog(
-                    nuevoProducto,
-                    "Producto agregado correctamente.",
-                    "Éxito",
-                    JOptionPane.INFORMATION_MESSAGE
-                );
-                nuevoProducto.dispose();
-            } catch (NumberFormatException error) {
-                JOptionPane.showMessageDialog(
-                    nuevoProducto,
-                    "El precio y el stock deben ser valores numéricos.",
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE
-                );
-            }
-        }
-    });
+                // Guardar producto
+                btnGuardar.addActionListener(ex -> {
 
-    nuevoProducto.add(panelAgregar);
-    nuevoProducto.setVisible(true);
+                    if (txtCodigo.getText().isEmpty()
+                        || txtNombre.getText().isEmpty()
+                        || txtStock.getText().isEmpty()
+                        || txtPrecio.getText().isEmpty()
+                        || cmbCategoria.getSelectedIndex() == 0) {
+                        JOptionPane.showMessageDialog(
+                            nuevoProducto,
+                            "Por favor complete todos los campos.",
+                            "Error",
+                            JOptionPane.ERROR_MESSAGE
+                        );
+                    } else {
+                        try {
+                            Double precio = Double.parseDouble(txtPrecio.getText());
+                            int stock = Integer.parseInt(txtStock.getText());
+                            if (precio < 0) {
 
-});
+                                JOptionPane.showMessageDialog(
+                                    nuevoProducto,
+                                    "El precio no puede ser negativo.",
+                                    "Error",
+                                    JOptionPane.ERROR_MESSAGE
+                                );
+                                return;
+                            }
+                            if (stock < 0) {
+                                JOptionPane.showMessageDialog(
+                                    nuevoProducto,
+                                    "El stock no puede ser negativo.",
+                                    "Error",
+                                    JOptionPane.ERROR_MESSAGE
+                                );
+                                return;
+                            }
+                            Producto producto = new Producto(
+                                txtCodigo.getText(),
+                                txtNombre.getText(),
+                                txtDescripcion.getText(),
+                                precio,
+                                stock,
+                                cmbCategoria.getSelectedItem().toString(),
+                                imagenSeleccionada[0],
+                                "ACTIVO"
+                            );
+                            //String[] columnas = {"Código", "Nombre","Descripción","Stock","Precio","Categoría","Estado"};
+                            if(registrarProducto.agregarProducto(producto)){
+                                modeloProducto.addRow(new Object[]{
+                                    producto.getCodigo(),
+                                    producto.getNombre(),
+                                    producto.getDescripcion(),
+                                    producto.getStock(),
+                                    producto.getPrecio(),
+                                    producto.getCategoria(),
+                                    producto.getEstado()
+                                });
+                                JOptionPane.showMessageDialog(panelAgregar, "Producto añadido éxitosamente");
+                                nuevoProducto.dispose();
+                                cargarProductos();
+                            }else{
+                                JOptionPane.showMessageDialog(panelAgregar, "No se pudo añadir el producto","Error al agregar",JOptionPane.ERROR_MESSAGE);
+                            }
+                            
+                            nuevoProducto.dispose();
+                        } catch (NumberFormatException error) {
+                            JOptionPane.showMessageDialog(
+                                nuevoProducto,
+                                "El precio y el stock deben ser valores numéricos.",
+                                "Error",
+                                JOptionPane.ERROR_MESSAGE
+                            );
+                        }
+                    }
+                });
+
+                nuevoProducto.add(panelAgregar);
+                nuevoProducto.setVisible(true);
+
+            });
             return panelProductos;
         }
 

@@ -13,7 +13,7 @@ public class Producto {
     public Producto(String codigo, String nombre, String descripcion, double precio, int stock, String categoria, byte[] imagen, String estado) {
         this.codigo = codigo;
         this.nombre = nombre;
-        this.nombre = descripcion;
+        this.descripcion = descripcion;
         this.precio = precio;
         this.stock = stock;
         this.categoria = categoria;

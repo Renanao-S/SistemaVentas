@@ -3,9 +3,14 @@ import java.awt.Color;
 import java.awt.Font;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
+
+import controles.registrarUsuario;
+import modelo.Usuario;
+
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 
@@ -19,6 +24,8 @@ public class VistaLogin extends JFrame {
     private final Color CAFE = new Color(80, 64, 57);
     private final Color CREMA = new Color(245, 226, 191);
     private final Color TERRACOTA = new Color(174, 97, 87);
+
+    registrarUsuario registrar = new registrarUsuario();
 
     public VistaLogin(){
         setTitle("Sistema de Ventas");
@@ -44,7 +51,7 @@ public class VistaLogin extends JFrame {
         Font fuenteLabel = new Font("Arial", Font.BOLD, 17);
 
         //Label usuario
-        JLabel lblUsuario = new JLabel("Usuario");
+        JLabel lblUsuario = new JLabel("Correo");
         lblUsuario.setBounds(120,100,100,50);
         lblUsuario.setFont(fuenteLabel);
         lblUsuario.setForeground(CAFE);
@@ -93,6 +100,28 @@ public class VistaLogin extends JFrame {
                 txtContraseña.setEchoChar('•');
             }else{
                 txtContraseña.setEchoChar('\u0000');
+            }
+        });
+
+        btnLogin.addActionListener(e ->{
+            Usuario usuario = registrar.iniciarUsuario(
+                txtUsuario.getText(),
+            new String(txtContraseña.getPassword()));
+            if(usuario != null){
+                if(usuario.getRol().equals("ADMINISTRADOR")){
+                    VistaAdmin vistaAdmin = new VistaAdmin();
+                    vistaAdmin.setVisible(true);
+                
+                }else if(usuario.getRol().equals("VENDEDOR")){
+                    VistaVendedor vistaVendedor = new VistaVendedor();
+                    vistaVendedor.setVisible(true);
+                }
+            }else{
+                JOptionPane.showMessageDialog(panelLogin, 
+                    "Correo o contraseña incorrectas",
+                    "Error al iniciar sesión", 
+                    JOptionPane.ERROR_MESSAGE
+                );
             }
         });
     }

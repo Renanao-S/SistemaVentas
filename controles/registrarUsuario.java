@@ -111,4 +111,33 @@ public class registrarUsuario {
             }
             return usuarios;
     }
+    public Usuario iniciarUsuario(String correo, String contrasenaIngresada){
+        String sql = "SELECT * FROM usuarios WHERE correo = ? and estado = 'ACTIVO' ";
+        try(Connection conexion = ConexionBD.conectar();
+            PreparedStatement sentencia = conexion.prepareStatement(sql)){
+                sentencia.setString(1, correo);
+                ResultSet rs = sentencia.executeQuery();
+                if(rs.next()){
+                    String hashGuardado = rs.getString("contrasena_hash");
+                    if(Encriptar.verificar(contrasenaIngresada, hashGuardado)){
+                        String rol = rs.getString("rol");
+                        if(rol.equals("VENDEDOR") || rol.equals("ADMINISTRADOR") || rol.equals("CLIENTE")){
+                            Usuario usuario = new Usuario(
+                                rs.getString("rut"),
+                                rs.getString("nombre"),
+                                rs.getString("apellido"),
+                                rs.getString("correo"),
+                                hashGuardado,
+                                rol,
+                                rs.getString("estado")
+                            );
+                            return usuario;
+                        }
+                    }
+                }
+            }catch(SQLException e){
+                System.out.println("No se pudo encontrar al usuario" + e.getMessage());
+            }
+            return null;
+    }
 }

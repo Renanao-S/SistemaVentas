@@ -17,7 +17,7 @@ public class VistaPublico extends JFrame {
     private ArrayList<Producto> listaProductos = new ArrayList<>();
     private JPanel panelProductos;
 
-    public VistaPublico() {
+    public VistaPublico(){
 
         setTitle("Sweet Moment");
         setSize(1200, 750);

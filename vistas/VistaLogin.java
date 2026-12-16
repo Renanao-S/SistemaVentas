@@ -26,6 +26,7 @@ public class VistaLogin extends JFrame {
     private final Color TERRACOTA = new Color(174, 97, 87);
 
     registrarUsuario registrar = new registrarUsuario();
+    VistaPublico publico = new VistaPublico();
 
     public VistaLogin(){
         setTitle("Sistema de Ventas");
@@ -111,10 +112,14 @@ public class VistaLogin extends JFrame {
                 if(usuario.getRol().equals("ADMINISTRADOR")){
                     VistaAdmin vistaAdmin = new VistaAdmin();
                     vistaAdmin.setVisible(true);
+                    publico.dispose();
+                    dispose();
                 
                 }else if(usuario.getRol().equals("VENDEDOR")){
                     VistaVendedor vistaVendedor = new VistaVendedor();
                     vistaVendedor.setVisible(true);
+                    publico.dispose();
+                    dispose();
                 }
             }else{
                 JOptionPane.showMessageDialog(panelLogin, 

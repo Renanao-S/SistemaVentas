@@ -2,9 +2,16 @@
 package vistas;
 
 import javax.swing.*;
+import javax.swing.border.TitledBorder;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+
+import controles.registrarProducto;
+import modelo.Producto;
+import modelo.Usuario;
+
 import java.awt.*;
+import java.util.ArrayList;
 
 public class VistaVendedor extends JFrame {
 
@@ -12,6 +19,9 @@ public class VistaVendedor extends JFrame {
     private final Color CREMA = new Color(245, 226, 191);
     private final Color TERRACOTA = new Color(174, 97, 87);
     private final Color BLANCO = new Color(255, 249, 239);
+
+    registrarProducto registrarProducto = new registrarProducto();
+    VistaPublico vistaPublico = new VistaPublico();
 
     private JTable tablaProductos;
     private JTable tablaCarrito;
@@ -56,12 +66,20 @@ public class VistaVendedor extends JFrame {
         lblTitulo.setFont(new Font("Arial", Font.BOLD, 26));
         lblTitulo.setForeground(CREMA);
 
-        JLabel lblVendedor = new JLabel("Vendedor conectado");
-        lblVendedor.setFont(new Font("Arial", Font.PLAIN, 15));
-        lblVendedor.setForeground(CREMA);
+        JButton btnSalir =  new JButton("Cerrar Sesión");
+        btnSalir.setFont(new Font("Arial", Font.PLAIN, 15));
+        btnSalir.setForeground(CREMA);
+        btnSalir.setBackground(CAFE);
+        btnSalir.setBorderPainted(false);
+        btnSalir.setFocusPainted(false);
+
+        btnSalir.addActionListener(e ->{
+            vistaPublico.setVisible(true);
+            dispose();
+        });
 
         panel.add(lblTitulo, BorderLayout.WEST);
-        panel.add(lblVendedor, BorderLayout.EAST);
+        panel.add(btnSalir, BorderLayout.EAST);
 
         return panel;
     }
@@ -69,7 +87,7 @@ public class VistaVendedor extends JFrame {
     private JPanel crearCatalogo() {
 
         JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setBackground(CREMA);
+        panel.setBackground(BLANCO);
         panel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
         JLabel lblTitulo = new JLabel("Catálogo de productos");
@@ -78,10 +96,47 @@ public class VistaVendedor extends JFrame {
 
         txtBuscar = new JTextField();
         txtBuscar.setFont(new Font("Arial", Font.PLAIN, 15));
-        txtBuscar.setBorder(BorderFactory.createTitledBorder("Buscar producto"));
-        txtBuscar.setBackground(CREMA);
+        txtBuscar.setBorder(BorderFactory.createTitledBorder(
+        BorderFactory.createLineBorder(TERRACOTA),
+        "Buscar producto",
+        TitledBorder.DEFAULT_JUSTIFICATION,
+        TitledBorder.DEFAULT_POSITION,
+        null,
+        CAFE
+        ));
+        txtBuscar.setBackground(BLANCO);
+        JButton btnBuscar =new JButton("Buscar");
+        btnBuscar.setBackground(TERRACOTA);
+        btnBuscar.setForeground(BLANCO);
+        btnBuscar.setBorderPainted(false);
+        btnBuscar.setFocusPainted(false);
 
-        String[] columnas = {"Código","nombre","categoría","Precio"};
+        btnBuscar.addActionListener(e -> {
+        String busqueda = txtBuscar.getText();
+        if (busqueda != null && !busqueda.trim().isEmpty()) {
+            ArrayList<Producto> productos =
+                    registrarProducto.buscarProducto(busqueda);
+            modeloProductos.setRowCount(0);
+            if (!productos.isEmpty()) {
+                for (Producto producto : productos) {
+                    modeloProductos.addRow(new Object[]{
+                        producto.getCodigo(),
+                        producto.getNombre(),
+                        producto.getCategoria(),
+                        producto.getStock(),
+                        producto.getPrecio()
+                    });
+                }
+            } else {
+                cargarProductos();
+                JOptionPane.showMessageDialog(panel,"Producto no encontrados");
+            }
+        }else{
+            cargarProductos();
+        }
+    });
+
+        String[] columnas = {"Código","Nombre","Categoría","Stock","Precio"};
 
         modeloProductos = new DefaultTableModel(columnas, 0);
         tablaProductos = new JTable(modeloProductos);
@@ -90,20 +145,29 @@ public class VistaVendedor extends JFrame {
         setHorizontalAlignment(SwingConstants.CENTER);
         }});
         tablaProductos.setRowHeight(38);
-        tablaProductos.getTableHeader().setBackground(TERRACOTA);
-        tablaProductos.getTableHeader().setForeground(CREMA);
         tablaProductos.setFont(new Font("Arial", Font.PLAIN, 14));
         tablaProductos.getTableHeader().setPreferredSize(new Dimension(0,40));
-        tablaProductos.getTableHeader().setBackground(CREMA);
-        tablaProductos.getTableHeader().setForeground(CAFE);
+        tablaProductos.getTableHeader().setBackground(TERRACOTA);
+        tablaProductos.getTableHeader().setForeground(BLANCO);
+        tablaProductos.getTableHeader().setFont(new Font("Arial", Font.BOLD, 14));
+        tablaProductos.getTableHeader().setBorder(BorderFactory.createLineBorder(TERRACOTA,1));
+        tablaProductos.getTableHeader().setReorderingAllowed(false);
+        tablaProductos.setBackground(BLANCO);
+        tablaProductos.setGridColor(BLANCO);
+        tablaProductos.setSelectionBackground(CREMA);
+        tablaProductos.setSelectionForeground(CAFE);
 
         JScrollPane scroll = new JScrollPane(tablaProductos);
-        scroll.getViewport().setBackground(CREMA);
+        scroll.getViewport().setBackground(BLANCO);
+        scroll.setBorder(BorderFactory.createLineBorder(TERRACOTA,1));
+
+        cargarProductos();
 
         JPanel superior = new JPanel(new BorderLayout(10, 10));
         superior.setBackground(BLANCO);
         superior.add(lblTitulo, BorderLayout.NORTH);
         superior.add(txtBuscar, BorderLayout.CENTER);
+        superior.add(btnBuscar, BorderLayout.SOUTH);
 
         panel.add(superior, BorderLayout.NORTH);
         panel.add(scroll, BorderLayout.CENTER);
@@ -121,18 +185,27 @@ public class VistaVendedor extends JFrame {
         lblTitulo.setFont(new Font("Arial", Font.BOLD, 21));
         lblTitulo.setForeground(Color.WHITE);
 
-        String[] columnas = {"Producto", "Cantidad", "Subtotal"};
+        String[] columnas = {"Código", "Nombre", "Cantidad", "Subtotal"};
 
         modeloCarrito = new DefaultTableModel(columnas, 0);
         tablaCarrito = new JTable(modeloCarrito);
+
+        tablaCarrito.getTableHeader().setPreferredSize(new Dimension(0,40));
+        tablaCarrito.getTableHeader().setFont(new Font("Arial",Font.BOLD,14));
+        tablaCarrito.getTableHeader().setBorder(BorderFactory.createLineBorder(CAFE,1));
+        tablaCarrito.getTableHeader().setBackground(CAFE);
+        tablaCarrito.getTableHeader().setForeground(BLANCO);
+        tablaCarrito.getTableHeader().setReorderingAllowed(false);
 
         tablaCarrito.setRowHeight(35);
         tablaCarrito.setFont(new Font("Arial", Font.PLAIN, 13));
 
         JScrollPane scroll = new JScrollPane(tablaCarrito);
+        scroll.getViewport().setBackground(BLANCO);
+        scroll.setBorder(BorderFactory.createLineBorder(CAFE,1));
 
-        JLabel lblSubtotal = new JLabel("Subtotal: $0");
-        JLabel lblTotal = new JLabel("Total: $0");
+        JLabel lblSubtotal = new JLabel("Subtotal:");
+        JLabel lblTotal = new JLabel("Total:");
 
         lblSubtotal.setForeground(Color.WHITE);
         lblTotal.setForeground(Color.WHITE);
@@ -145,6 +218,7 @@ public class VistaVendedor extends JFrame {
         btnRealizarVenta.setForeground(Color.WHITE);
         btnRealizarVenta.setFont(new Font("Arial", Font.BOLD, 14));
         btnRealizarVenta.setFocusPainted(false);
+        btnRealizarVenta.setBorder(BorderFactory.createLineBorder(CAFE,1));
 
         JPanel resumen = new JPanel(new GridLayout(3, 1, 5, 5));
         resumen.setBackground(TERRACOTA);
@@ -158,5 +232,19 @@ public class VistaVendedor extends JFrame {
         panel.add(resumen, BorderLayout.SOUTH);
 
         return panel;
+    }
+    public void cargarProductos(){
+        modeloProductos.setRowCount(0);
+        ArrayList<Producto> productos = registrarProducto.listarProducto();
+        for(  Producto producto : productos){
+            //String[] columnas = {"Código","nombre","categoría","stock,"Precio"};
+            modeloProductos.addRow(new Object[]{
+                producto.getCodigo(),
+                producto.getNombre(),
+                producto.getCategoria(),
+                producto.getStock(),
+                producto.getPrecio()
+            });
+        }
     }
 }

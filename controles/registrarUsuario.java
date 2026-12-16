@@ -121,7 +121,7 @@ public class registrarUsuario {
                     String hashGuardado = rs.getString("contrasena_hash");
                     if(Encriptar.verificar(contrasenaIngresada, hashGuardado)){
                         String rol = rs.getString("rol");
-                        if(rol.equals("VENDEDOR") || rol.equals("ADMINISTRADOR") || rol.equals("CLIENTE")){
+                        if(rol.equals("VENDEDOR") || rol.equals("ADMINISTRADOR")){
                             Usuario usuario = new Usuario(
                                 rs.getString("rut"),
                                 rs.getString("nombre"),

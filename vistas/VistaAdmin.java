@@ -134,7 +134,7 @@ public class VistaAdmin extends JFrame {
 
     // Encabezado de la tabla
     tablaUsuario.getTableHeader().setBackground(CAFE);
-    tablaUsuario.getTableHeader().setBorder(BorderFactory.createLineBorder(CAFE, 1));;
+    tablaUsuario.getTableHeader().setBorder(BorderFactory.createLineBorder(CAFE, 1));
     tablaUsuario.getTableHeader().setPreferredSize(new Dimension(0,40));
     tablaUsuario.getTableHeader().setForeground(Color.WHITE);
     tablaUsuario.getTableHeader().setFont(new Font("Serif", Font.BOLD, 13));
@@ -306,8 +306,8 @@ public class VistaAdmin extends JFrame {
             lblRol.setForeground(TERRACOTA);
             panelModificar.add(lblRol);
             String[] roles = {
+                "Selecciona un rol",
                 "ADMINISTRADOR",
-                "CLIENTE",
                 "VENDEDOR"
             };
             JComboBox<String> cmbRol = new JComboBox<>(roles);
@@ -472,7 +472,7 @@ public class VistaAdmin extends JFrame {
         lblRol.setBounds(70, 420, 100, 30);
         lblRol.setForeground(TERRACOTA);
         panelAgregar.add(lblRol);
-        String[]  roles = {"Seleccionar rol","Administrador", "Usuario", "Vendedor"};
+        String[]  roles = {"Seleccionar rol","ADMINISTRADOR","VENDEDOR"};
         JComboBox<String> cmbRol = new JComboBox<>(roles);
         cmbRol.setFont(new Font("Arial", Font.PLAIN, 14));
         cmbRol.setForeground(CAFE);

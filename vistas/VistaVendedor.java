@@ -192,8 +192,8 @@ public class VistaVendedor extends JFrame {
 
         tablaCarrito.getTableHeader().setPreferredSize(new Dimension(0,40));
         tablaCarrito.getTableHeader().setFont(new Font("Arial",Font.BOLD,14));
-        tablaCarrito.getTableHeader().setBorder(BorderFactory.createLineBorder(CAFE,1));
-        tablaCarrito.getTableHeader().setBackground(CAFE);
+        tablaCarrito.getTableHeader().setBorder(BorderFactory.createLineBorder(BLANCO,1));
+        tablaCarrito.getTableHeader().setBackground(TERRACOTA);
         tablaCarrito.getTableHeader().setForeground(BLANCO);
         tablaCarrito.getTableHeader().setReorderingAllowed(false);
 
@@ -202,16 +202,33 @@ public class VistaVendedor extends JFrame {
 
         JScrollPane scroll = new JScrollPane(tablaCarrito);
         scroll.getViewport().setBackground(BLANCO);
-        scroll.setBorder(BorderFactory.createLineBorder(CAFE,1));
-
+        scroll.setBorder(BorderFactory.createLineBorder(TERRACOTA,1));
+        
         JLabel lblSubtotal = new JLabel("Subtotal:");
-        JLabel lblTotal = new JLabel("Total:");
-
         lblSubtotal.setForeground(Color.WHITE);
-        lblTotal.setForeground(Color.WHITE);
-
         lblSubtotal.setFont(new Font("Arial", Font.PLAIN, 16));
+        JTextField txtSubTotal = new JTextField();
+        txtSubTotal.setBounds(140,500,150,30);
+        txtSubTotal.setFont(new Font("Arial",Font.PLAIN,20));
+        txtSubTotal.setHorizontalAlignment(JTextField.RIGHT);
+        txtSubTotal.setForeground(BLANCO);
+        txtSubTotal.setBackground(TERRACOTA);
+        txtSubTotal.setBorder(null);
+        txtSubTotal.setEditable(false);
+        txtSubTotal.setText("ola");
+
+        JLabel lblTotal = new JLabel("Total:");
+        lblTotal.setForeground(Color.WHITE);     
         lblTotal.setFont(new Font("Arial", Font.BOLD, 21));
+        JTextField txtTotal = new JTextField();
+        txtTotal.setBounds(140,500,150,30);
+        txtTotal.setFont(new Font("Arial",Font.BOLD,25));
+        txtTotal.setHorizontalAlignment(JTextField.RIGHT);
+        txtTotal.setForeground(BLANCO);
+        txtTotal.setBackground(TERRACOTA);
+        txtTotal.setBorder(null);
+        txtTotal.setEditable(false);
+        txtTotal.setText("ola");
 
         JButton btnRealizarVenta = new JButton("REALIZAR VENTA");
         btnRealizarVenta.setBackground(CAFE);
@@ -220,12 +237,28 @@ public class VistaVendedor extends JFrame {
         btnRealizarVenta.setFocusPainted(false);
         btnRealizarVenta.setBorder(BorderFactory.createLineBorder(CAFE,1));
 
+        // Panel del subtotal
+        JPanel panelSubtotal = new JPanel(new BorderLayout());
+        panelSubtotal.setBackground(TERRACOTA);
+
+        panelSubtotal.add(lblSubtotal, BorderLayout.WEST);
+        panelSubtotal.add(txtSubTotal, BorderLayout.CENTER);
+
+        // Panel del total
+        JPanel panelTotal = new JPanel(new BorderLayout());
+        panelTotal.setBackground(TERRACOTA);
+
+        panelTotal.add(lblTotal, BorderLayout.WEST);
+        panelTotal.add(txtTotal, BorderLayout.CENTER);
+
+        // Panel resumen
         JPanel resumen = new JPanel(new GridLayout(3, 1, 5, 5));
         resumen.setBackground(TERRACOTA);
 
-        resumen.add(lblSubtotal);
-        resumen.add(lblTotal);
+        resumen.add(panelSubtotal);
+        resumen.add(panelTotal);
         resumen.add(btnRealizarVenta);
+        
 
         panel.add(lblTitulo, BorderLayout.NORTH);
         panel.add(scroll, BorderLayout.CENTER);

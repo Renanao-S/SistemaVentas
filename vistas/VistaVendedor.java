@@ -8,7 +8,6 @@ import javax.swing.table.DefaultTableModel;
 
 import controles.registrarProducto;
 import modelo.Producto;
-import modelo.Usuario;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -37,6 +36,8 @@ public class VistaVendedor extends JFrame {
         setResizable(false);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        ImageIcon img = new ImageIcon("src/logo.jpg");
+        setIconImage(img.getImage());
 
         setLayout(new BorderLayout(15, 15));
 

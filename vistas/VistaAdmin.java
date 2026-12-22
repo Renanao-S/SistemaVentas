@@ -42,26 +42,62 @@ public class VistaAdmin extends JFrame {
     private final Color TERRACOTA = new Color(174, 97, 87);
     private DefaultTableModel modeloUsuario;
     private DefaultTableModel modeloProducto;
-    public VistaAdmin(){
+
+        VistaPublico vistaPublico = new VistaPublico();
+        public VistaAdmin() {
         setTitle("Administrador");
         setSize(1200, 750);
         setResizable(false);
         setLocationRelativeTo(null);
-        setLayout(null);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        ImageIcon img = new ImageIcon("src/logo.jpg");
+        setIconImage(img.getImage());
 
-        //Creación de pestañas
+        setLayout(new BorderLayout());
+
+        // Encabezado
+        add(crearEncabezado(), BorderLayout.NORTH);
+
+        // Pestañas
         JTabbedPane pestañas = new JTabbedPane();
-        pestañas.setBounds(0, 0, 1200, 750);
         pestañas.setBackground(CAFE);
         pestañas.setForeground(Color.WHITE);
-        add(pestañas);
+        pestañas.setOpaque(true);
 
         pestañas.addTab("Usuarios", crearPanelUsuario());
         pestañas.addTab("Productos", crearPanelProductos());
-        pestañas.addTab("Dashboard", crearPanelDashboard());
 
+
+
+        add(pestañas, BorderLayout.CENTER);
     }
+    private JPanel crearEncabezado() {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBackground(CAFE);
+        panel.setBorder(BorderFactory.createEmptyBorder(15, 25, 15, 25));
+
+        JLabel lblTitulo = new JLabel("Sweet Moment");
+        lblTitulo.setFont(new Font("Arial", Font.BOLD, 26));
+        lblTitulo.setForeground(CREMA);
+
+        JButton btnSalir = new JButton("Cerrar Sesión");
+        btnSalir.setFont(new Font("Arial", Font.PLAIN, 15));
+        btnSalir.setForeground(CREMA);
+        btnSalir.setBackground(CAFE);
+        btnSalir.setBorderPainted(false);
+        btnSalir.setFocusPainted(false);
+
+        btnSalir.addActionListener(e -> {
+            vistaPublico.setVisible(true);
+            dispose();
+        });
+
+        panel.add(lblTitulo, BorderLayout.WEST);
+        panel.add(btnSalir, BorderLayout.EAST);
+
+        return panel;
+    }  
+
     //instancia universal al CRUD de usuarios
     registrarUsuario registrarUsuario = new registrarUsuario();
     //CRUD para productos
@@ -145,10 +181,12 @@ public class VistaAdmin extends JFrame {
     scrollTabla.setPreferredSize(new Dimension(1000, 500));
     scrollTabla.setBorder(BorderFactory.createLineBorder(CREMA, 1));
     scrollTabla.getViewport().setBackground(CREMA);
-    JPanel contenedorTabla = new JPanel(new GridBagLayout());
+    JPanel contenedorTabla = new JPanel(new BorderLayout());
     contenedorTabla.setBackground(CREMA);
-    contenedorTabla.add(scrollTabla);
-
+    contenedorTabla.add(scrollTabla, BorderLayout.CENTER);
+    contenedorTabla.setBorder(
+    BorderFactory.createEmptyBorder(15, 20, 15, 20)
+    );
     cargarUsuarios();
 
     // Panel de botones
@@ -178,7 +216,6 @@ public class VistaAdmin extends JFrame {
     panelCentral.setBackground(CREMA);
 
     contenedorTabla.setAlignmentX(Component.CENTER_ALIGNMENT);
-    contenedorTabla.setMaximumSize(contenedorTabla.getPreferredSize());
 
     panelCentral.add(contenedorTabla);
     panelCentral.add(panelBotones);
@@ -354,7 +391,8 @@ public class VistaAdmin extends JFrame {
                     txtCorreo.getText(),
                     null,
                     cmbRol.getSelectedItem().toString(),
-                    estado
+                    estado,
+                    false
                 );
                 if (registrarUsuario.modificarUsuario(codigo_anterior, usuario)) {
                     // Actualizar la tabla
@@ -502,7 +540,8 @@ public class VistaAdmin extends JFrame {
                     txtCorreo.getText(),
                     contraseñaHash,
                     cmbRol.getSelectedItem().toString().toUpperCase(),
-                    "ACTIVO" // estado por defecto
+                    "ACTIVO", // estado por defecto,
+                    false
                 );  
                 boolean exito = registrarUsuario.guardarUsuario(usuario);
                 if(exito){
@@ -580,13 +619,15 @@ public class VistaAdmin extends JFrame {
             scrollTabla.setPreferredSize(new Dimension(1000, 500));
             scrollTabla.setBorder(BorderFactory.createLineBorder(CREMA, 1));
             scrollTabla.getViewport().setBackground(CREMA);
-            JPanel contenedorTabla = new JPanel(new GridBagLayout());
+            JPanel contenedorTabla = new JPanel(new BorderLayout());
             contenedorTabla.setBackground(CREMA);
-            contenedorTabla.add(scrollTabla);
+            contenedorTabla.add(scrollTabla, BorderLayout.CENTER);
+            contenedorTabla.setBorder(
+            BorderFactory.createEmptyBorder(15, 20, 15, 20)
+            );
 
             cargarProductos();
 
-            // Panel de botones
             JPanel panelBotones = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 15));
             panelBotones.setBackground(CREMA);
 
@@ -613,7 +654,6 @@ public class VistaAdmin extends JFrame {
             panelCentral.setBackground(CREMA);
 
             contenedorTabla.setAlignmentX(Component.CENTER_ALIGNMENT);
-            contenedorTabla.setMaximumSize(contenedorTabla.getPreferredSize());
 
             panelCentral.add(contenedorTabla);
             panelCentral.add(panelBotones);
@@ -1181,25 +1221,5 @@ public class VistaAdmin extends JFrame {
 
             });
             return panelProductos;
-        }
-
-//---------------------------------------------------------------------------------------------------------
-
-        private JPanel crearPanelDashboard(){
-            //Panel Dashboard
-            JPanel panelDashboard = new JPanel();
-            panelDashboard.setBackground(CREMA);
-            panelDashboard.setLayout(new BorderLayout(15, 15));
-
-            JLabel titulo = new JLabel("Panel de Administración");
-            titulo.setFont(new Font("Serif", Font.BOLD, 32));
-            titulo.setForeground(CAFE);
-            titulo.setBorder(
-                BorderFactory.createEmptyBorder(25, 30, 15, 30)
-            );
-            panelDashboard.add(titulo, BorderLayout.NORTH);
-
-            return panelDashboard;
-        }
-    
+        }       
 }

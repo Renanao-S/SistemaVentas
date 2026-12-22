@@ -7,11 +7,14 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 
 import controles.registrarUsuario;
 import modelo.Usuario;
 
 import javax.swing.BorderFactory;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 
 public class VistaLogin extends JFrame {
@@ -35,6 +38,15 @@ public class VistaLogin extends JFrame {
         setLocationRelativeTo(null);
         setLayout(null);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        ImageIcon img = new ImageIcon("src/logo.jpg");
+        setIconImage(img.getImage());
+
+        addWindowListener(new WindowAdapter(){
+        public void windowClosing(WindowEvent e){
+            dispose();
+            publico.setVisible(true);
+        }
+        });
 
         JPanel panelLogin = new JPanel();
         panelLogin.setLayout(null);
@@ -61,7 +73,7 @@ public class VistaLogin extends JFrame {
         //TextField usuario
         txtUsuario = new JTextField();
         txtUsuario.setBounds(120,150,400,40);
-        txtUsuario.setBorder(BorderFactory.createLineBorder(TERRACOTA,1));
+        txtUsuario.setBorder(BorderFactory.createLineBorder(CAFE,1));
         txtUsuario.setFont(new Font("Arial", Font.PLAIN, 16));
         panelLogin.add(txtUsuario);
 
@@ -72,20 +84,20 @@ public class VistaLogin extends JFrame {
         lblContraseña.setForeground(CAFE);
         panelLogin.add(lblContraseña);
 
-        //TextField contraseña
         txtContraseña = new JPasswordField();
-        txtContraseña.setBounds(120, 250, 400, 40);
-        txtContraseña.setBorder(BorderFactory.createLineBorder(TERRACOTA,1));
+        txtContraseña.setBounds(120, 250, 340, 40);
+        txtContraseña.setBorder(BorderFactory.createLineBorder(CAFE, 1));
         txtContraseña.setFont(new Font("Arial", Font.PLAIN, 16));
         panelLogin.add(txtContraseña);
 
+        // Botón para mostrar contraseña
         btnMostrar = new JButton("👁");
-        btnMostrar.setBounds(460, 255, 50, 30);
+        btnMostrar.setBounds(470, 250, 50, 40);
         btnMostrar.setBackground(TERRACOTA);
-        btnMostrar.setBorderPainted(false);
         btnMostrar.setForeground(Color.WHITE);
+        btnMostrar.setBorderPainted(false);
+        btnMostrar.setFocusPainted(false);
         panelLogin.add(btnMostrar);
-        panelLogin.setComponentZOrder(btnMostrar, 0);
         //Botones
         btnLogin = new JButton("Iniciar Sesión");
         btnLogin.setBounds(220,330,200,40);
@@ -109,17 +121,25 @@ public class VistaLogin extends JFrame {
                 txtUsuario.getText(),
             new String(txtContraseña.getPassword()));
             if(usuario != null){
-                if(usuario.getRol().equals("ADMINISTRADOR")){
+                if(usuario.getCorreo().contains("cafeteria")){
+                    if(usuario.getRol().equals("ADMINISTRADOR")){
                     VistaAdmin vistaAdmin = new VistaAdmin();
                     vistaAdmin.setVisible(true);
                     publico.dispose();
                     dispose();
                 
-                }else if(usuario.getRol().equals("VENDEDOR")){
-                    VistaVendedor vistaVendedor = new VistaVendedor();
-                    vistaVendedor.setVisible(true);
-                    publico.dispose();
-                    dispose();
+                    }else if(usuario.getRol().equals("VENDEDOR")){
+                        if(usuario.isCambioContrasena() == false){
+                            VistaCambiarContra cambiarContra = new VistaCambiarContra(usuario);
+                            cambiarContra.setVisible(true);
+                            dispose();
+                        }else{
+                            VistaVendedor vistaVendedor = new VistaVendedor();
+                            vistaVendedor.setVisible(true);
+                            publico.dispose();
+                            dispose();
+                        }
+                    }
                 }
             }else{
                 JOptionPane.showMessageDialog(panelLogin, 

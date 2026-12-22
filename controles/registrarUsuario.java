@@ -7,6 +7,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 
+import org.mindrot.jbcrypt.BCrypt;
+
 public class registrarUsuario {
     
     public boolean guardarUsuario(Usuario usuario){
@@ -43,7 +45,8 @@ public class registrarUsuario {
                     resultado.getString("correo"),
                     resultado.getString("contrasena_hash"),
                     resultado.getString("rol"),
-                    resultado.getString("estado")
+                    resultado.getString("estado"),
+                    resultado.getBoolean("cambio_contrasena")
                 );
                 usuarios.add(usuario);
             }
@@ -101,7 +104,8 @@ public class registrarUsuario {
                         resultado.getString("correo"),
                         resultado.getString("contrasena_hash"),
                         resultado.getString("rol"),
-                        resultado.getString("estado")
+                        resultado.getString("estado"),
+                        resultado.getBoolean("cambio_contrasena")
                     );
                     usuarios.add(usuario);
                 } 
@@ -129,7 +133,8 @@ public class registrarUsuario {
                                 rs.getString("correo"),
                                 hashGuardado,
                                 rol,
-                                rs.getString("estado")
+                                rs.getString("estado"),
+                                rs.getBoolean("cambio_contrasena")
                             );
                             return usuario;
                         }
@@ -139,5 +144,18 @@ public class registrarUsuario {
                 System.out.println("No se pudo encontrar al usuario" + e.getMessage());
             }
             return null;
+    }
+    public boolean cambiarContraseña(String contraseña_nueva, Usuario usuario){
+        String sql = "UPDATE usuarios SET contrasena_hash = ?, cambio_contrasena = TRUE WHERE rut = ?";
+        try(Connection conexion = ConexionBD.conectar();
+            PreparedStatement sentencia = conexion.prepareStatement(sql)){
+                String hash = BCrypt.hashpw(contraseña_nueva, BCrypt.gensalt());
+                sentencia.setString(1, hash);
+                sentencia.setString(2, usuario.getRut());
+                return sentencia.executeUpdate() > 0;
+            }catch(SQLException e){
+                System.out.print("No se ha podido modificar la contraseña" + " " + e.getMessage());
+                return false;
+            }
     }
 }

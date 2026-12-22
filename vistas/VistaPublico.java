@@ -6,7 +6,9 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
+
 import modelo.Producto;
+import controles.registrarProducto;
 
 public class VistaPublico extends JFrame {
 
@@ -14,15 +16,25 @@ public class VistaPublico extends JFrame {
     private final Color CAFE = new Color(80, 64, 57);
     private final Color CREMA = new Color(245, 226, 191);
     private final Color TERRACOTA = new Color(174, 97, 87);
+
     private ArrayList<Producto> listaProductos = new ArrayList<>();
     private JPanel panelProductos;
 
-    public VistaPublico(){
+    // Instancia para consultar los productos
+    private registrarProducto registro = new registrarProducto();
+
+    public VistaPublico() {
 
         setTitle("Sweet Moment");
         setSize(1200, 750);
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setResizable(false);
         setLocationRelativeTo(null);
+        ImageIcon img = new ImageIcon("src/logo.jpg");
+        setIconImage(img.getImage());
+
+        // Cargar productos desde la base de datos
+        cargarProductos();
 
         // Panel principal
         JPanel principal = new JPanel(new BorderLayout());
@@ -35,7 +47,18 @@ public class VistaPublico extends JFrame {
         add(principal);
     }
 
+    private void cargarProductos() {
+
+        listaProductos = registro.listarProducto();
+
+        if (listaProductos == null) {
+            listaProductos = new ArrayList<>();
+            System.out.println("No se pudieron cargar los productos.");
+        }
+
+    }
     private JPanel crearEncabezado() {
+
         JPanel encabezado = new JPanel(new BorderLayout());
         encabezado.setBackground(CAFE);
         encabezado.setBorder(
@@ -49,118 +72,133 @@ public class VistaPublico extends JFrame {
         JPanel navegacion = new JPanel(
             new FlowLayout(FlowLayout.RIGHT, 15, 5)
         );
+
         navegacion.setBackground(CAFE);
 
-            //Botón para iniciar Sesión
-            JButton btnIniciarSesion = new JButton("Iniciar Sesion");
-            btnIniciarSesion.setForeground(CREMA);
-            btnIniciarSesion.setBackground(CAFE);
-            btnIniciarSesion.setBorderPainted(false);
-            btnIniciarSesion.setFocusPainted(false);
-            btnIniciarSesion.setFont(new Font("Arial", Font.PLAIN, 14));
+        // Botón para iniciar sesión
+        JButton btnIniciarSesion = new JButton("Iniciar Sesion");
 
-            navegacion.add(btnIniciarSesion);
-            
-            btnIniciarSesion.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e){
+        btnIniciarSesion.setForeground(CREMA);
+        btnIniciarSesion.setBackground(CAFE);
+        btnIniciarSesion.setBorderPainted(false);
+        btnIniciarSesion.setFocusPainted(false);
+        btnIniciarSesion.setFont(new Font("Arial", Font.PLAIN, 14));
+
+        navegacion.add(btnIniciarSesion);
+
+        btnIniciarSesion.addActionListener(new ActionListener() {
+
+            public void actionPerformed(ActionEvent e) {
+
                 VistaLogin vistaLogin = new VistaLogin();
                 vistaLogin.setVisible(true);
+                dispose();
+
             }
         });
-        
 
         encabezado.add(nombre, BorderLayout.WEST);
         encabezado.add(navegacion, BorderLayout.EAST);
 
         return encabezado;
-
     }
+
     private void filtrarProductos(String categoria) {
 
-    // Limpiamos las tarjetas anteriores
-    panelProductos.removeAll();
+        // Limpiamos las tarjetas anteriores
+        panelProductos.removeAll();
 
-    // Recorremos nuestra lista de productos
-    for (Producto producto : listaProductos) {
+        // Recorremos nuestra lista de productos
+        for (Producto producto : listaProductos) {
 
-        // Comprobamos si pertenece a la categoría seleccionada
-        if (categoria.equals("Todos") ||
-            producto.getCategoria().equals(categoria)) {
+            // Comprobamos si pertenece a la categoría seleccionada
+            if (categoria.equals("Todos") ||
+                (producto.getCategoria() != null &&
+                 producto.getCategoria().equalsIgnoreCase(categoria))) {
 
-            panelProductos.add(
-                new TarjetaProducto(
-                    producto.getNombre(),
-                    producto.getPrecio()
-                )
-            );
+                panelProductos.add(
+                    new TarjetaProducto(producto)
+                );
+            }
         }
+
+        // Actualizamos visualmente el panel
+        panelProductos.revalidate();
+        panelProductos.repaint();
     }
 
-    // Actualizamos visualmente el panel
-    panelProductos.revalidate();
-    panelProductos.repaint();
-}
+    private JPanel crearContenido() {
 
-   
-private JPanel crearContenido() {
+        JPanel contenido = new JPanel(new BorderLayout());
+        contenido.setBackground(CREMA);
 
-    JPanel contenido = new JPanel(new BorderLayout());
-    contenido.setBackground(CREMA);
+        // Panel superior: título y categorías
+        JPanel superior = new JPanel();
 
-    // Panel superior: título y categorías
-    JPanel superior = new JPanel();
-    superior.setLayout(new BoxLayout(superior, BoxLayout.Y_AXIS));
-    superior.setBackground(CREMA);
+        superior.setLayout(
+            new BoxLayout(superior, BoxLayout.Y_AXIS)
+        );
 
-    JLabel titulo = new JLabel("Nuestro menú");
-    titulo.setFont(new Font("Serif", Font.BOLD, 32));
-    titulo.setForeground(CAFE);
-    titulo.setBorder(
-        BorderFactory.createEmptyBorder(25, 30, 15, 30)
-    );
+        superior.setBackground(CREMA);
 
-    JPanel categorias = new JPanel(
-        new FlowLayout(FlowLayout.LEFT, 15, 5)
-    );
-    categorias.setBackground(CREMA);
+        JLabel titulo = new JLabel("Nuestro menú");
 
-    String[] opciones = {"Todos", "Cafés", "Postres", "Otros"};
+        titulo.setFont(new Font("Serif", Font.BOLD, 32));
+        titulo.setForeground(CAFE);
+        titulo.setBorder(
+            BorderFactory.createEmptyBorder(25, 30, 15, 30)
+        );
 
-    for (String opcion : opciones) {
+        JPanel categorias = new JPanel(
+            new FlowLayout(FlowLayout.LEFT, 15, 5)
+        );
 
-        JButton boton = new JButton(opcion);
+        categorias.setBackground(CREMA);
 
-        boton.setBackground(TERRACOTA);
-        boton.setForeground(Color.WHITE);
-        boton.setFocusPainted(false);
-        boton.setBorderPainted(false);
+        String[] opciones = {
+            "Todos",
+            "Cafés",
+            "Postres",
+            "Bebidas"
+        };
 
-        boton.addActionListener(e -> filtrarProductos(opcion));
+        for (String opcion : opciones) {
 
-        categorias.add(boton);
+            JButton boton = new JButton(opcion);
+
+            boton.setBackground(TERRACOTA);
+            boton.setForeground(Color.WHITE);
+            boton.setFocusPainted(false);
+            boton.setBorderPainted(false);
+
+            boton.addActionListener(e -> filtrarProductos(opcion));
+
+            categorias.add(boton);
+        }
+        superior.add(titulo);
+        superior.add(categorias);
+
+        // Panel de productos
+        panelProductos = new JPanel(
+            new GridLayout(0, 3, 20, 20)
+        );
+
+        panelProductos.setBackground(CREMA);
+        panelProductos.setBorder(
+            BorderFactory.createEmptyBorder(20, 20, 20, 20)
+        );
+
+        JScrollPane desplazamiento = new JScrollPane(panelProductos);
+
+        desplazamiento.setBorder(null);
+        desplazamiento.getVerticalScrollBar().setUnitIncrement(16);
+
+        contenido.add(superior, BorderLayout.NORTH);
+        contenido.add(desplazamiento, BorderLayout.CENTER);
+
+        // Mostrar todos los productos al iniciar
+        filtrarProductos("Todos");
+        return contenido;
     }
-
-    superior.add(titulo);
-    superior.add(categorias);
-
-    // Panel de productos
-    panelProductos = new JPanel(new GridLayout(0, 3, 20, 20));
-    panelProductos.setBackground(CREMA);
-    panelProductos.setBorder(
-        BorderFactory.createEmptyBorder(20, 20, 20, 20)
-    );
-
-    JScrollPane desplazamiento = new JScrollPane(panelProductos);
-    desplazamiento.setBorder(null);
-    desplazamiento.getVerticalScrollBar().setUnitIncrement(16);
-
-    contenido.add(superior, BorderLayout.NORTH);
-    contenido.add(desplazamiento, BorderLayout.CENTER);
-
-    // Mostrar todos los productos al iniciar
-    filtrarProductos("Todos");
-
-    return contenido;
-}
 
 }

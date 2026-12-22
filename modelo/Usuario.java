@@ -8,8 +8,9 @@ public class Usuario {
     private String contraseña;
     private String rol;
     private String estado;
+    private boolean cambioContrasena;
 
-    public Usuario (String rut, String nombre, String apellido, String correo, String contraseña, String rol, String estado){
+    public Usuario (String rut, String nombre, String apellido, String correo, String contraseña, String rol, String estado, boolean cambioContrasena){
 
         this.rut = rut;
         this.nombre = nombre;
@@ -18,6 +19,7 @@ public class Usuario {
         this.contraseña = contraseña;
         this.rol = rol;
         this.estado = estado;
+        this.cambioContrasena = cambioContrasena;
     }
     public String getRut(){
         return rut;
@@ -43,5 +45,8 @@ public class Usuario {
     }
     public String getEstado(){
         return estado;
+    }
+    public Boolean isCambioContrasena(){
+        return cambioContrasena;
     }
 }

@@ -1,6 +1,8 @@
 import javax.swing.SwingUtilities;
 
+import vistas.MetodoPago;
 import vistas.VistaPublico;
+import vistas.VistaVendedor;
 
 public class main{
     public static void main(String[] args){

@@ -158,6 +158,7 @@ public class VistaAdmin extends JFrame {
     tablaUsuario.setDefaultRenderer(Object.class, new DefaultTableCellRenderer(){{
         setHorizontalAlignment(SwingConstants.CENTER);
     }});
+    tablaUsuario.setDefaultEditor(Object.class, null);
     tablaUsuario.setRowHeight(40);
     tablaUsuario.setFont(new Font("Arial", Font.PLAIN, 13));
     tablaUsuario.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
@@ -596,6 +597,7 @@ public class VistaAdmin extends JFrame {
             tablaProducto.setDefaultRenderer(Object.class, new DefaultTableCellRenderer(){{
                 setHorizontalAlignment(SwingConstants.CENTER);
             }});
+            tablaProducto.setDefaultEditor(Object.class, null);
             tablaProducto.setRowHeight(40);
             tablaProducto.setFont(new Font("Arial", Font.PLAIN, 13));
             tablaProducto.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
@@ -605,6 +607,7 @@ public class VistaAdmin extends JFrame {
             tablaProducto.setSelectionBackground(TERRACOTA);
             tablaProducto.setSelectionForeground(Color.WHITE);
             tablaProducto.setBorder(BorderFactory.createLineBorder(TERRACOTA, 1));
+
 
             // Encabezado de la tabla
             tablaProducto.getTableHeader().setBackground(CAFE);

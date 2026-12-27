@@ -123,10 +123,16 @@ public class VistaLogin extends JFrame {
             if(usuario != null){
                 if(usuario.getCorreo().contains("cafeteria")){
                     if(usuario.getRol().equals("ADMINISTRADOR")){
-                    VistaAdmin vistaAdmin = new VistaAdmin();
-                    vistaAdmin.setVisible(true);
-                    publico.dispose();
-                    dispose();
+                    if(usuario.isCambioContrasena() == false){
+                        VistaCambiarContra cambiarContra = new VistaCambiarContra(usuario);
+                        cambiarContra.setVisible(true);
+                        dispose();
+                    }else{
+                        VistaAdmin vistaAdmin = new VistaAdmin();
+                        vistaAdmin.setVisible(true);
+                        publico.dispose();
+                        dispose();
+                    }
                 
                     }else if(usuario.getRol().equals("VENDEDOR")){
                         if(usuario.isCambioContrasena() == false){

@@ -2,7 +2,6 @@ package modelo;
 
 public class Venta {
     private String cod_venta;
-    private Usuario usuario;
     private Producto producto;
     private int cantidad;
     private String fecha;
@@ -11,10 +10,9 @@ public class Venta {
     private Double iva;
     private Double valor_total;
 
-    public Venta(String cod_venta, Usuario usuario, Producto producto, int cantidad, String fecha, String metodo_pago, Double valor_bruto,
+    public Venta(String cod_venta, Producto producto, int cantidad, String fecha, String metodo_pago, Double valor_bruto,
         Double iva, Double valor_total){
             this.cod_venta = cod_venta;
-            this.usuario = usuario;
             this.producto = producto;
             this.cantidad = cantidad;
             this.fecha = fecha;
@@ -26,9 +24,6 @@ public class Venta {
 
     public String getCodigoVenta(){
         return cod_venta;
-    }
-    public Usuario getUsuario(){
-        return usuario;
     }
     public Producto getProducto(){
         return producto;

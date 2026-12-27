@@ -33,7 +33,7 @@ public class TarjetaProducto extends JPanel {
         // IMAGEN
         JLabel etiquetaImagen = new JLabel();
         etiquetaImagen.setHorizontalAlignment(SwingConstants.CENTER);
-        etiquetaImagen.setPreferredSize(new Dimension(180, 130));
+        etiquetaImagen.setPreferredSize(new Dimension(180, 180));
         etiquetaImagen.setOpaque(true);
         etiquetaImagen.setBackground(new Color(235, 220, 205));
 
@@ -46,7 +46,7 @@ public class TarjetaProducto extends JPanel {
                 );
 
                 Image imagenEscalada = icono.getImage().getScaledInstance(
-                    180, 130, Image.SCALE_SMOOTH
+                    180, 180, Image.SCALE_SMOOTH
                 );
 
                 etiquetaImagen.setIcon(new ImageIcon(imagenEscalada));

@@ -6,10 +6,14 @@ import javax.swing.border.TitledBorder;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+
 import controles.registrarProducto;
 import modelo.Producto;
 
 import java.awt.*;
+import java.lang.classfile.instruction.ReturnInstruction;
 import java.util.ArrayList;
 
 public class VistaVendedor extends JFrame {
@@ -24,6 +28,8 @@ public class VistaVendedor extends JFrame {
 
     private JTable tablaProductos;
     private JTable tablaCarrito;
+    private JTextField txtTotal;
+    private JTextField txtSubTotal;
 
     private DefaultTableModel modeloProductos;
     private DefaultTableModel modeloCarrito;
@@ -35,7 +41,7 @@ public class VistaVendedor extends JFrame {
         setSize(1200, 750);
         setResizable(false);
         setLocationRelativeTo(null);
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
         ImageIcon img = new ImageIcon("src/logo.jpg");
         setIconImage(img.getImage());
 
@@ -141,6 +147,15 @@ public class VistaVendedor extends JFrame {
 
         modeloProductos = new DefaultTableModel(columnas, 0);
         tablaProductos = new JTable(modeloProductos);
+        tablaProductos.setDefaultEditor(Object.class, null);
+        
+        tablaProductos.addMouseListener(new MouseAdapter() { //agregar productos al carrito al hacer doble click sobre uno
+        public void mouseClicked(MouseEvent e) {
+            if (e.getClickCount() == 2) {
+                agregarCarrito();
+            }
+        }
+        });
 
         tablaProductos.setDefaultRenderer(Object.class, new DefaultTableCellRenderer(){{
         setHorizontalAlignment(SwingConstants.CENTER);
@@ -186,17 +201,33 @@ public class VistaVendedor extends JFrame {
         lblTitulo.setFont(new Font("Arial", Font.BOLD, 21));
         lblTitulo.setForeground(Color.WHITE);
 
-        String[] columnas = {"Código", "Nombre", "Cantidad", "Subtotal"};
+        String[] columnas = {"Código", "Nombre", "Cantidad", "Precio"};
 
         modeloCarrito = new DefaultTableModel(columnas, 0);
         tablaCarrito = new JTable(modeloCarrito);
+        tablaCarrito.setDefaultEditor(Object.class, null);
+        tablaCarrito.addMouseListener(new MouseAdapter() { //eliminar productos al carrito al hacer doble click sobre uno
+        public void mouseClicked(MouseEvent e) {
+            if (e.getClickCount() == 2) {
+                eliminarCarrito();;
+            }
+        }
+        });
 
+        tablaCarrito.setDefaultRenderer(Object.class, new DefaultTableCellRenderer(){{
+        setHorizontalAlignment(SwingConstants.CENTER);
+        }});
         tablaCarrito.getTableHeader().setPreferredSize(new Dimension(0,40));
         tablaCarrito.getTableHeader().setFont(new Font("Arial",Font.BOLD,14));
         tablaCarrito.getTableHeader().setBorder(BorderFactory.createLineBorder(BLANCO,1));
         tablaCarrito.getTableHeader().setBackground(TERRACOTA);
         tablaCarrito.getTableHeader().setForeground(BLANCO);
         tablaCarrito.getTableHeader().setReorderingAllowed(false);
+        tablaCarrito.setRowHeight(38);
+        tablaCarrito.setBackground(BLANCO);
+        tablaCarrito.setGridColor(TERRACOTA);
+        tablaCarrito.setSelectionBackground(CREMA);
+        tablaCarrito.setSelectionForeground(CAFE);
 
         tablaCarrito.setRowHeight(35);
         tablaCarrito.setFont(new Font("Arial", Font.PLAIN, 13));
@@ -208,7 +239,7 @@ public class VistaVendedor extends JFrame {
         JLabel lblSubtotal = new JLabel("Subtotal:");
         lblSubtotal.setForeground(Color.WHITE);
         lblSubtotal.setFont(new Font("Arial", Font.PLAIN, 16));
-        JTextField txtSubTotal = new JTextField();
+        txtSubTotal = new JTextField();
         txtSubTotal.setBounds(140,500,150,30);
         txtSubTotal.setFont(new Font("Arial",Font.PLAIN,20));
         txtSubTotal.setHorizontalAlignment(JTextField.RIGHT);
@@ -216,12 +247,12 @@ public class VistaVendedor extends JFrame {
         txtSubTotal.setBackground(TERRACOTA);
         txtSubTotal.setBorder(null);
         txtSubTotal.setEditable(false);
-        txtSubTotal.setText("ola");
+        txtSubTotal.setText("0.0");
 
         JLabel lblTotal = new JLabel("Total:");
         lblTotal.setForeground(Color.WHITE);     
         lblTotal.setFont(new Font("Arial", Font.BOLD, 21));
-        JTextField txtTotal = new JTextField();
+        txtTotal = new JTextField();
         txtTotal.setBounds(140,500,150,30);
         txtTotal.setFont(new Font("Arial",Font.BOLD,25));
         txtTotal.setHorizontalAlignment(JTextField.RIGHT);
@@ -229,7 +260,7 @@ public class VistaVendedor extends JFrame {
         txtTotal.setBackground(TERRACOTA);
         txtTotal.setBorder(null);
         txtTotal.setEditable(false);
-        txtTotal.setText("ola");
+        txtTotal.setText("0.0");
 
         JButton btnRealizarVenta = new JButton("REALIZAR VENTA");
         btnRealizarVenta.setBackground(CAFE);
@@ -237,6 +268,10 @@ public class VistaVendedor extends JFrame {
         btnRealizarVenta.setFont(new Font("Arial", Font.BOLD, 14));
         btnRealizarVenta.setFocusPainted(false);
         btnRealizarVenta.setBorder(BorderFactory.createLineBorder(CAFE,1));
+        btnRealizarVenta.addActionListener(e ->{
+            MetodoPago metodo = new MetodoPago();
+            metodo.setVisible(true);
+        });
 
         // Panel del subtotal
         JPanel panelSubtotal = new JPanel(new BorderLayout());
@@ -272,13 +307,96 @@ public class VistaVendedor extends JFrame {
         ArrayList<Producto> productos = registrarProducto.listarProducto();
         for(  Producto producto : productos){
             //String[] columnas = {"Código","nombre","categoría","stock,"Precio"};
-            modeloProductos.addRow(new Object[]{
+            if(producto.getStock() <= 0){
+                continue;
+            }else{
+                modeloProductos.addRow(new Object[]{
                 producto.getCodigo(),
                 producto.getNombre(),
                 producto.getCategoria(),
                 producto.getStock(),
                 producto.getPrecio()
             });
+            }
         }
     }
+        public void agregarCarrito(){
+        int producto_fila = tablaProductos.getSelectedRow();
+        if(producto_fila == -1){
+            return;
+        }
+        String codigo = tablaProductos.getValueAt(producto_fila, 0).toString();
+        String nombre = tablaProductos.getValueAt(producto_fila, 1).toString();
+        int stock = Integer.parseInt(tablaProductos.getValueAt(producto_fila, 3).toString());
+        double precio = Double.parseDouble(tablaProductos.getValueAt(producto_fila, 4).toString());
+        boolean existe = false;
+        for(int i = 0; i < modeloCarrito.getRowCount(); i++){
+            String codigo_carrito = modeloCarrito.getValueAt(i, 0).toString();
+            if(codigo.equals(codigo_carrito)){
+                int cantidad = Integer.parseInt(modeloCarrito.getValueAt(i, 2).toString());
+                if(cantidad + 1 > stock){
+                    JOptionPane.showMessageDialog(this, "Stock insuficiente");
+                    return;
+                }
+                cantidad++;
+                 modeloCarrito.setValueAt(cantidad, i, 2);
+                modeloCarrito.setValueAt(precio * cantidad, i, 3);
+                existe = true;
+                break;
+            }
+        }
+        if(!existe){
+            modeloCarrito.addRow(new Object[]{
+            codigo,
+            nombre,
+            1,
+            precio
+        });
+        }
+        calcularTotal();
+        
+    }
+    public void eliminarCarrito(){
+    int fila_seleccionada = tablaCarrito.getSelectedRow();
+    if(fila_seleccionada == -1){
+        return;
+    }
+    int cantidad_producto = Integer.parseInt(
+        modeloCarrito.getValueAt(fila_seleccionada, 2).toString()
+    );
+    double precio = Double.parseDouble(
+        modeloCarrito.getValueAt(fila_seleccionada, 3).toString()
+    );
+    if(cantidad_producto <= 1){
+        modeloCarrito.removeRow(fila_seleccionada);
+    }else{
+        cantidad_producto--;
+        modeloCarrito.setValueAt(
+            cantidad_producto,
+            fila_seleccionada,
+            2
+        );
+        double nuevoPrecio = precio / (cantidad_producto + 1) * cantidad_producto;
+        modeloCarrito.setValueAt(
+            nuevoPrecio,
+            fila_seleccionada,
+            3
+        );
+    }
+    calcularTotal();
+    }
+    public void calcularTotal(){
+    double subtotal = 0.0;
+    for(int i = 0; i < modeloCarrito.getRowCount(); i++){
+        double precio_producto = Double.parseDouble(
+            modeloCarrito.getValueAt(i, 3).toString()
+        );
+        subtotal += precio_producto;
+    }
+    txtSubTotal.setText("$" + subtotal);
+    Double iva = subtotal * 0.19;
+    long total = Math.round(subtotal + iva);
+    txtTotal.setText("$" + total);
+}
+    
 }
